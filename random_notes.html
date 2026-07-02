@@ -1,0 +1,52 @@
+ <!-- First thing: the nav bar. We can use the <nav> element, which is a landmark for screen readers and allows keyboard users to pop right to it. -->
+ <nav class="sidebar" id="sidebar" aria-label="Site navigation"> <!-- this is the first use of "id", which is a value we can reference in JavaScript and aria-controls -->
+   <div class="sidebar__inner">
+    <!-- We add the close button for mobile. It's &#x2715; which is the multiplication sign ×. Because that doesn't make much sense, we use aria metadata to relable it. -->
+    <button class="sidebar__close" id="sidebar-close" aria-label="Close navigation">&#x2715;</button>
+    <!-- The sidebar title is only visible on mobile, but we need it in the page. -->
+    <div class="sidebar__title" aria-hidden="true">Troop 5339</div>
+    <!-- Now we populate the list of nav items. This uses an unordered list <ul> with an <li> for each item in it. -->
+    <ul class="nav-list" role="list">
+      <!-- First in the list is the Home page. Since we're ON the home page, we'll tag this with the "active" class and set the aria metadata to current page. -->
+      <li><a href="index.html" class="active" aria-current="page">Home</a></li> <!-- we'll write a JS handler to update this on other pages -->
+      <li><a href="calendar.html">Calendar</a></li> <!-- Calendar and info are just normal nav links -->
+      <li><a href="information.html">Information</a></li>
+      <li><div class="nav-divider"></div></li> <!-- this is a divider for the expandable Stories section-->
+      <li> <!-- this nav entry is a button! it has the &#8250; chevron character › and we use aria metadata to tell a screen reader what the button does. -->
+        <button class="nav-expand" aria-expanded="false" aria-controls="nav-stories-list"> <!-- this starts with aria-expanded=false. we have CSS defined for aria-expanded=true so we don't need an extra class for the expanded state. -->
+             Stories <span class="chevron" aria-hidden="true">&#8250;</span>
+        </button> <!-- there'll be an eventListener in the JavaScript waiting for this button -->
+        <ul class="nav-children" id="nav-stories-list" role="list"> <!-- the child pages are in a sub-list and this is hidden until the button is interacted with -->
+          <li><a href="stories.html">All Stories</a></li>
+          <li><a href="stories/jun-camp-2026.html">Ape Caves - Jun '26</a></li>
+          <li><a href="stories/may-camp-2026.html">Camporee - May '26</a></li>
+          <li><a href="stories/apr-camp-2026.html">Horsing Around - Apr '26</a></li>
+          <li><a href=#>Rubber Ducky Rain - Mar '26</a></li>
+          <li><a href=#>Champoeg &amp; Climbing - Feb '26</a></li>
+          <li><a href=#>Winter Lodge - Jan '26</a></li>
+          <li><a href=#>Grangeward Bound - Dec '25</a></li>
+        </ul>
+      </li>
+    </ul>
+   </div>
+  </nav> <!-- the best thing about the nav bar is that it can be copied and pasted into all the pages, with just the "active" page changed. -->
+
+
+
+  <!-- Footer - copypasta this to each page (note to future Jo: maybe make it a component? same with navbar?) -->
+ <footer role="contentinfo"> <!-- contentinfo is a landmark role. reference https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles -->
+   <div class="footer-inner">
+     <nav class="footer-links" aria-label="Footer links"> <!-- we're using <nav> again, but differentiating it from the navbar with the aria metadata. -->
+       <a href="#">Contact</a> <!-- these are placeholders for now, we'll link out to the external sites and other pages as needed. -->
+       <a href="https://beascout.scouting.org/list/?zip=97123&program%5B0%5D=scoutsBSA&scoutsBSAFilter=GirlsOnly&miles=20&unitID=358452">Join</a>
+       <a href="https://cpcscouting.org/">Cascade Pacific Council</a>
+       <a href="https://www.scouting.org/">Scouting America</a>
+       <a href="#">Something</a>
+     </nav>
+     <div class="footer-bottom"> <!-- the very, very bottom of the page -->
+       <span class="footer-copy">&copy; 2026 Jo Richards on behalf of Troop 5339.</span> <!-- &copy; is the copyright symbol -->
+       <!-- Here's the theme button! Because we default to the light-mode, we'll write the base text in that context. If it changes, the JavaScript will modify this element, using the "btn-theme" id to target it. -->
+       <button class="btn-theme" id="btn-theme" aria-label="Switch colour theme">&#127769; Dark Mode</button> <!-- &#127769; is the cresent moon emoji -->
+     </div>
+   </div>
+ </footer>

@@ -1,0 +1,1674 @@
+/* Let's talk style! */
+/* I'm looking for a Scouty palette, dark foresty greens for backgrounds, lighter greens for page parts, tans and ambers and creams for text, invert it for light mode
+accessibility is key, so i'm using aria labels in a lot of places as well as native HTML constructs (anchor, article, etc.) to support this.
+I have experience writing drawers for menus, we'll use that for mobile nav. Responsive design is optimal, so we'll need handling for tablet and mobile.
+I think I can get fancy with some gradients and animations to give the site some visual oomph, but I'm using this as a teaching tool for the Scouts so I need to comment everything and keep it relatively modular for ease of explanation and guidance. They're going to be updating the calendar and stories, so making those elements straightforward to update/add will be paramount. */
+/* Light mode is built around warm parchment (#f5f0e6), deep forest greens (#1e3d12, #3d7a22), and earthy amber (#8b6914). */
+/* Dark mode isn't just an inversion to black and white. Keeping green tones in most areas: deep background (#1a1f14), text-bearing areas are slightly lighter (#222918), frames are the deepest dark (#0e1509). Text is warm off-white (#e4dfc8). Accents and Ambers are lightened for contrast. */
+
+
+/* Organization/Strategy notes:
+   1.  CSS Custom Properties (these'll let me reference things easily, rather than trying to pinpoint specific style structures)
+   2.  Reset & base styles (this sets up the session for easier layout management and defines the interactions and font stack)
+   3.  Floating header (starts off transitioned up off screen and fully transparent and we disable pointer-events to avoid accidental interactions)
+   4.  Homepage hero banner (full vh as a landing page, vanishes as scroll and fades in the floating header. gonna get fancy with some gradients and text-svg for textures!)
+   5.  Site wrapper (sidebar + main two-column grid, flex to push the footer to the bottom of the page)
+   6.  Sidebar navigation (sticky to stay in view, highlighted background for active page, manage slide animations for child pages (stories) and drawer for mobile)
+   7.  Mobile overlay (on mobile when the nav drawer is expanded, this prevents interaction with the rest of the page content and captures interactions outside the drawer as a "close it" action)
+   8.  Main content area (min-width: 0 to prevent blowout, basic formatting for header and subtitle)
+   9.  Home: content-block pairs (content blocks are image:text::1/3:2/3 with a reverse option to interlace them, set up some placeholders and subtle gradients cause we fancy)
+  10.  Calendar page (grid with autofill, each card is a rounded corner with month title and a few ul entries, highlight specific date in amber)
+  11.  Information page (long form text, super straightforward, optimize width for reading and text density)
+  12.  Stories list page (use anchor elements for ease of navigation/accessible interactions [thanks, HTML!], visual spice for interaction with arrow and horizontal nudges)
+  13.  Story child page (use article [thanks, HTML!] for ease of structure, etc. and we'll have an em-dash [ALT+0151, shush, i'm a tech writer] for the citation, otherwise just fiddly formatting)
+  14.  Footer (sits at the bottom, centered on large screens, wraps on small. This is where the dark/light toggle lives, so let's build a pill-style button!)
+  15.  Responsive: tablet (768–1023 px, keep two-column site wrapper but slightly narrower nav, also need to make the calendar cards narrower)
+  16.  Responsive: mobile (< 768 px, nav turns into a drawer, drawer is wider for easier interactions, go from sticky to fixed off-screen with a transition. content blocks go to stacked image:text::1:1, stories get stacked, calendar grid drops to 2 max width, stack/wrap footer contents [WHEEEE!])
+*/
+
+
+/* Part 1: Custom Properties */
+/* Need to define some variables for things that'll be influenced by the JS and CSS interactions, this'll let me keep all the defaults in one place */
+:root {
+
+    /* variables for the header and the sidebar */
+ --header-h: 50px; /* header is sticky, so this informs sidebar and body padding. 50 seems good, can shift if for readability */
+ --sidebar-w: 240px; /* desktop width, overridden in tablet and mobile. 240 is a gut-based number, tweak if needed. tablet is -40, mobile is +40 */
+
+    /* set up light mode and declare the variables in the same go */
+ --color-bg:          #f5f0e6;  /* Page background — warm parchment*/
+ --color-bg-alt:      #ede5d4;  /* Slightly darker background variant */
+ --color-surface:     #ffffff;  /* Card / panel surfaces — white */
+ --color-border:      #c8b990;  /* Borders — earthy tan */
+ --color-text:        #2c2416;  /* Body text — near-black */
+ --color-text-muted:  #6b5d44;  /* Secondary text, meta, captions — pretty much just brown */
+ --color-nav-bg:      #1e3d12;  /* Sidebar background — deep forest green */
+ --color-nav-text:    #d0e8b8;  /* Sidebar links — the lightest sage */
+ --color-nav-hover:   #2d5a1b;  /* Sidebar hover — slightly lighter forest */
+ --color-nav-active:  #3d6e22;  /* Active / selected nav item — slightlier lighterer forest */
+ --color-header-bg:   #1a3510;  /* Floating header — slightly darker than nav */
+ --color-header-text: #cce8a8;  /* Header text — parchment that got grass stained */
+ --color-accent:      #3d7a22;  /* Links & headings, primary accent — pine green  */
+ --color-accent-lt:   #5aaa35;  /* Links & headings, lighter accent (hover) — spring pine (suuuure, that's a colour name, jo!) */
+ --color-amber:       #8b6914;  /* Secondary accent — bark / amber for dates & citations */
+ --color-footer-bg:   #1a3510;  /* Footer matches header */
+ --color-footer-text: #b8d49a;  /* Footer links — mmm, limeish */
+ --color-card-bg:     #ffffff;  /* Card backgrounds (calendar, stories) — white */
+ --color-shadow:      rgba(30, 61, 18, 0.12); /* Shadows — dark, but like, also vaguely greenish */
+}
+
+/* How to handle dark/light mode
+An @media query will pull the browser's preference to start, but I also want an in-site toggle (JS to read/write the preference "data-theme". Can store the preference in localStorage to persist it.*/
+
+/* check the browser's preference for light or dark with a media query (unless light mode is declared in data-theme) */
+/* set up dark mode */
+@media (prefers-color-scheme: dark) {
+ :root:not([data-theme="light"]) {
+   --color-bg:          #1a1f14;  /* Page background — Deep forest floor */
+   --color-bg-alt:      #121710;  /* Slightly darker background variant */
+   --color-surface:     #222918;  /* Card / panel surfaces — Dark olive */
+   --color-border:      #384a28;  /* Borders — Muted forest green */
+   --color-text:        #e4dfc8;  /* Body text — Warm off-white */
+   --color-text-muted:  #9aaa82;  /* Secondary text, meta, captions — Muted sage */
+   --color-nav-bg:      #0e1509;  /* Sidebar background — Near-black pine */
+   --color-nav-text:    #b0d490;  /* Sidebar links — Pale fern green */
+   --color-nav-hover:   #1e3012;  /* Sidebar hover — Dark forest */
+   --color-nav-active:  #2e5020;  /* Active / selected nav item — Mid forest */
+   --color-header-bg:   #0e1509;  /* Floating header matches nav and footer */
+   --color-header-text: #a0cc80;  /* Header text — Pale lime */
+   --color-accent:      #6aad4a;  /* Links & headings, primary accent — Bright pine green */
+   --color-accent-lt:   #85c462;  /* Links & headings, lighter accent (hover) — Spring green */
+   --color-amber:       #c89c28;  /* Secondary accent — Warm gold */
+   --color-footer-bg:   #0e1509;  /* Footer matches header and nav */
+   --color-footer-text: #8aaa70;  /* Footer links — Muted sage */
+   --color-card-bg:     #222918;  /* Card backgrounds (calendar, stories) — Dark olive — same as --color-surface */
+   --color-shadow:      rgba(0, 0, 0, 0.35); /* Pure black shadow — no green */
+ }
+}
+
+/* NOTE TO SELF - IF YOU CHANGE ANY OF THE COLOURS ABOVE, ALSO CHANGE THEM IN THE NEXT TWO BLOCKS!!! */
+
+/* Dark mode, as activated by explicit JS/user toggle. Has all the same values as media-query dark mode above. */
+[data-theme="dark"] {
+ --color-bg:          #1a1f14;
+ --color-bg-alt:      #121710;
+ --color-surface:     #222918;
+ --color-border:      #384a28;
+ --color-text:        #e4dfc8;
+ --color-text-muted:  #9aaa82;
+ --color-nav-bg:      #0e1509;
+ --color-nav-text:    #b0d490;
+ --color-nav-hover:   #1e3012;
+ --color-nav-active:  #2e5020;
+ --color-header-bg:   #0e1509;
+ --color-header-text: #a0cc80;
+ --color-accent:      #6aad4a;
+ --color-accent-lt:   #85c462;
+ --color-amber:       #c89c28;
+ --color-footer-bg:   #0e1509;
+ --color-footer-text: #8aaa70;
+ --color-card-bg:     #222918;
+ --color-shadow:      rgba(0, 0, 0, 0.35);
+}
+
+/* Light mode, as activated by explicit JS/user toggle. Has all the same values as root light mode above. */
+[data-theme="light"] {
+ --color-bg:          #f5f0e6;
+ --color-bg-alt:      #ede5d4;
+ --color-surface:     #ffffff;
+ --color-border:      #c8b990;
+ --color-text:        #2c2416;
+ --color-text-muted:  #6b5d44;
+ --color-nav-bg:      #1e3d12;
+ --color-nav-text:    #d0e8b8;
+ --color-nav-hover:   #2d5a1b;
+ --color-nav-active:  #3d6e22;
+ --color-header-bg:   #1a3510;
+ --color-header-text: #cce8a8;
+ --color-accent:      #3d7a22;
+ --color-accent-lt:   #5aaa35;
+ --color-amber:       #8b6914;
+ --color-footer-bg:   #1a3510;
+ --color-footer-text: #b8d49a;
+ --color-card-bg:     #ffffff;
+ --color-shadow:      rgba(30, 61, 18, 0.12);
+}
+
+/* Part 2: Reset and base styles */
+/* set boxes to border-box and margins and padding to 0. makes spacing much more controlled. */
+*, *::before, *::after {
+ box-sizing: border-box;
+ margin: 0;    /* Remove default margins. */
+ padding: 0;   /* Remove default padding. */
+}
+
+/* set scrolling to smooth so we can do cool scrollIntoView() calls on the hero banner as well as smooth anchor link navigation (no harsh jumps down the page) */
+html {
+ scroll-behavior: smooth;
+}
+
+/* set body to flex columns, allows footer to stick to the bottom. */
+/* add a transition to background and text colours so the flip from dark to light isn't quite so stroboscopic */
+/* using a Georgia font stack, it's commonly available and fits our Scouty aesthetic */
+body {
+ font-family: Georgia, 'Times New Roman', serif;
+ font-size: 1rem;        /* Educational point for the Scouts: rem = relative to root font-size. So 1rem is "however tall the text is." Usual browser default is 16px. */
+ line-height: 1.75;      /* lines are nearly twice the character height, really readable. */
+ color: var(--color-text);
+ background: var(--color-bg);
+ display: flex;
+ flex-direction: column;
+ min-height: 100vh;      /* Another educational moment: vh is "viewport height". This is how much of the visible screen area the content takes up, as a percentage. 100vh ensures the body always fills at least the viewport height, which is what puts the footer at the bottom of the page even if the content is shorter than the display height. */
+ min-height: 100dvh;     /* dvh is "dynamic viewport height". it plays nicer with mobile browsers, but isn't always supported */
+ transition: background 0.2s ease, color 0.2s ease;
+ /* This mostly applies to the light/dark mode switch, but might impact some page transitions. Only transition background and color. Transitioning everything would cause wild animations on properties like width or position as we move through the pages. I'm sure there's a person out there who would like that, but it's not me. */
+}
+
+/* every page except Home needs padding at the top for the floating header. We'll declare this with a "not(.page-home)" and use the heading-h property we defined above */
+body:not(.page-home) {
+ padding-top: var(--header-h);
+}
+
+/* we don't want images to break containment or get weirdly skewed, so we'll set them up as block with a max-width of whatever their container is (thanks, flex!) and constrain the height to preserve aspect ratio (the shape of the image) */
+img {
+ display: block;
+ max-width: 100%;
+ height: auto;
+}
+
+/* a is the html tag for links, so we're going to set their colour to the property we defined in the light/dark mode blocks. We'll add underline because that's an important visual indicator. */
+a {
+ color: var(--color-accent);
+ text-decoration: underline;
+}
+
+/* we're also going to declare the colour property for links on hover */
+a:hover {
+ color: var(--color-accent-lt);
+}
+
+/* for keyboard navigation, common with screen readers and other accesibility tools, we'll want to add a visible focus indicator. There's two ways we could declare this: focus works for ANY focus (like a mouse click), focus-visible is just for keyboard input. To keep things clean for pointer users, we'll use focus-visible. */
+/* we'll set this for "a" (links) and "button" (which i THINK is just the theme selector, but if we do something involving buttons in the future it'll be ready */
+a:focus-visible,
+button:focus-visible {
+ outline: 3px solid var(--color-accent);
+ outline-offset: 2px;  /* Small gap between edge and focus indicator */
+ border-radius: 2px;
+}
+
+/* for our headers we're going to tighten up the lines a bit so it looks better if/when it wraps (like on mobile) and we're going to declare the colour property */
+h1, h2, h3, h4, h5 {
+ line-height: 1.3;
+ color: var(--color-text);
+}
+
+/* finally (at least for this baseline section) we're going to declare the bullet style for the uls (unordered lists) in the calendar (or really anywhere else) and adjust the spacing for that */
+ul {
+ list-style: disc;
+ padding-left: 1.5rem;  /* Space for the disc bullet */
+}
+
+
+/* Part 3: Floating header */
+/* This is a bit complicated, but here's what we're doing:
+On the home page (where we start with the hero banner) the header will be translated (y'all took geometry, right?) up off the top of the page so it'll be out of view.
+Just in case someone rapidly resizes their window or does something else goofy (trust me, i've seen it), we're also going to make it completely transparent so it'll be invisible.
+Also, to avoid it catching stray clicks, we're going to turn off pointer events.
+
+We _could_ do this with display or visibility, but 1. those do weird things to accessibility (screen readers hate this one weird trick!) and 2. I can't use them in a transition animation.
+
+We need to handle this for only the home page, but it'll be easier to write it as the default (folks are likely coming in through the home page) and then declare different behaviour for "not the home page", i.e.: everything else.
+
+The effect where the hero banner scrolls up and out of view and the page and header appear is handled in javascript, so we'll define these states as classes that the JS can apply to the page as it handles the visibility transition. */
+
+.site-header {
+ position: fixed;
+ top: 0;
+ left: 0;
+ right: 0;
+ height: var(--header-h); /* hey, remember that height value we set waaaay up there? well, here it is in use */
+ background: var(--color-header-bg); /* similarly, we're assigning the colours to their values defined above */
+ color: var(--color-header-text);
+ display: flex;
+ align-items: center;
+ padding: 0 1.25rem;
+ gap: 0.75rem;
+ z-index: 200;
+ /* Education! The x-axis goes horizontal, y-axis is vertical, and the z-axis is like a stack of papers or transparencies. elements with a higher z-index are "above" elements with lower z-indexes (indicies?). In this case, z-index: 200 places the header above the sidebar (z-index 150) and the overlay (z-index 149). The rest of the page is at z-index 0. */
+ /* MDN reference: https://developer.mozilla.org/en-US/docs/Web/CSS/z-index */
+ box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+ opacity: 0; /* Transparent by default, the JS transition or being on not-the-home-page [body:not(.page-home)] makes it opaque */
+ transform: translateY(-100%); /* Slide entirely above viewport (positive values are downward on the page) */
+ transition: opacity 0.25s ease, transform 0.25s ease;
+ pointer-events: none;         /* Prevent clicks on invisible header */
+}
+
+/* Here's the class that gets added (or removed) by the javascript that is watching for the home page scroll action. When this is added, it pulls the header down into the viewport, makes it opaque, and turns pointer events back on. */
+.site-header.header-visible {
+ opacity: 1;
+ transform: translateY(0);
+ pointer-events: auto;
+}
+
+/* Here's where we override aaaallll of that on any not-the-home-page page... */
+body:not(.page-home) .site-header {
+ opacity: 1;
+ transform: translateY(0);
+ pointer-events: auto;
+}
+
+/* setting up the header style */
+.header-title {
+ font-size: 0.92rem;
+ font-weight: normal;
+ letter-spacing: 0.025em;
+ color: var(--color-header-text); /* declare that colour! */
+ flex: 1;            /* Grows to fill available space, pushing other items aside */
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ /* white-space + overflow + text-overflow creates the "…" truncation for text that exceeds its container's width. */
+ /* MDN text-overflow: https://developer.mozilla.org/en-US/docs/Web/CSS/text-overflow */
+}
+
+.header-title strong {
+ font-weight: bold;  /* Organisation name is visually heavier than the subtitle */
+}
+
+/* OH! the mobile menu hamburger! */
+/* We'll define it here with display: none (this completely removes it from the page layout, no empty space) and then change that with a media query l;ater. */
+.btn-hamburger {
+ display: none;
+ background: none;
+ border: 1px solid rgba(255, 255, 255, 0.25);
+ color: var(--color-header-text);
+ font-size: 1.25rem;
+ line-height: 1;
+ cursor: pointer;
+ padding: 4px 8px;
+ border-radius: 4px;
+ flex-shrink: 0;
+ /* flex-shrink: 0 prevents the button from compressing when the header title is long and flex layout is tight. */
+ transition: background 0.15s;
+}
+
+/* i thought about defining this in the colour list above, but realized it'll be the same in both, so can just hard code it here */
+.btn-hamburger:hover {
+ background: rgba(255, 255, 255, 0.12);
+}
+
+
+/* Part 4: The hero banner! */
+/* the old site had a big landing splash page that users would click through to get into the wordpress site. We're going to do something like that, but BETTER. */
+/* The hero banner fills the whole viewport (100vh) and presents our Troop number and tagline before any other content. As the user scrolls, the banner disappears and the header and rest of the site become visible (thank you, JavaScript!). */
+
+/* we're going to get a bit fiddly with before and after pseudo-elements so we can set up some gradient backgrounds and i'm going to try for a "jagged tree line" SVG across the bottom of the banner */
+
+.banner {
+ min-height: 100vh;
+ /* min-height rather than height so the banner can grow if its content overflows on very small screens (tiny phones, large text). */
+ background: linear-gradient(170deg, #0e1d08 0%, #1e3d12 35%, #2d5a1b 65%, #3d7a22 100%);
+ /* this is a multi-stop diagonal gradient. The breakpoints declare what colours and where in the span they exist. All the colours between are automatically calculated (thanks, uh, math!).
+ The 170 deg is just a bit off vertical (because clean verticals are boooooring... aiming for dark forest floor at top-left, brighter canopy at bottom-right. */
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ text-align: center;
+ padding: 4rem 2rem 6rem;
+ position: relative;  /* because we're using ::before and ::after pseudo-elements, this creates a stacking context for them */
+ overflow: hidden;    /* Clips the pseudo-element textures at the banner boundary, otherwise they'd flood the page (which might be interesting, but not what we want) */
+}
+
+/* the ::before element is a grid of faint dots to give that gradient above a bit of texture. We want it to fill the parent (banner) so we're using position: absolute and inset: 0. */
+/* We also don't want this to intercept mouse clicks, so we'll disable pointer events. */
+.banner::before {
+ content: '';          /* We force empty content, which is required for pseudo-elements to render */
+ position: absolute;
+ inset: 0;             /* Shorthand for top: 0; right: 0; bottom: 0; left: 0 */
+ background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+ background-size: 32px 32px;  /* Repeating 32×32 grid of faint dots */
+ pointer-events: none;
+}
+
+/* the ::after pseudo-element */
+/* we COULD use an external image here, but doing it like this keeps the whole thing contained in this file. Load time should be nigh-instant. */
+/* EDUCATION! SVG is Scalable Vector Graphic. It is essentially a collection of coordinates, angles, vectors, and lengths that describe a shape. You can get way into the weeds with it.
+For what we're doing, I've basically just scribbled a zig zag of coordinates across a box 1440 pixels wide by 80 tall. Each "Lx,y" in the d= attribute is the next point in the zigzag.
+Each "tree" is 40 pixels wide, which means the x increments by 20 for each zig. the y increment is pretty random, but it's always high-low-high-low.
+The rest of the background: url(...) is the bits that turn this into an inline SVG embedded as a background-image. */
+/* MDN https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/d If you want to get into it... */
+.banner::after {
+ content: '';
+ position: absolute;
+ bottom: 0;
+ left: 0;
+ right: 0;
+ height: 80px;
+ background:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath fill='%230e1d08' fill-opacity='0.6' d='M0,80 L5,0 L20,80 L25,50 L40,30 L60,50 L80,20 L100,45 L120,10 L140,40 L160,25 L180,50 L200,35 L220,55 L260,20 L280,50 L300,30 L320,55 L360,15 L380,45 L400,25 L420,50 L440,35 L460,60 L500,20 L520,50 L540,30 L560,55 L600,10 L620,45 L640,25 L660,55 L700,30 L720,50 L740,20 L760,45 L780,30 L800,55 L840,20 L860,50 L880,30 L900,55 L940,15 L960,45 L980,25 L1000,55 L1040,30 L1060,50 L1080,20 L1100,45 L1120,30 L1140,55 L1180,20 L1200,50 L1220,30 L1240,55 L1280,15 L1300,45 L1320,25 L1340,55 L1380,30 L1400,50 L1440,35 L1440,80 Z'/%3E%3C/svg%3E")
+   no-repeat bottom center / cover;
+}
+
+/* remember z-index? well, that before and after and the main banner area are all on 0. we want the text to be clear of the gradient, the dots, and the scribbly treeline, so... */
+.banner__content {
+ position: relative;
+ z-index: 1; /* Lifts content above the ::before texture overlay (z-index stacking) */
+}
+
+/* we might want an emblem or something, so i've got a placeholder */
+.banner__emblem {
+ width: 80px;
+ height: 80px;
+ margin: 0 auto 1.5rem;
+ opacity: 0.85;
+}
+
+/* for the banner text, we want it to resize to fit. This can be done with media query breakpoints (like what we're doing with the mobile and tablet layouts), but there's a really cool thing we can do with text-size: CLAMP.
+ Syntax: clamp(minimum, preferred, maximum)
+ • minimum (2.4rem) — never smaller than this
+ • preferred (8vw)  — scales with viewport width
+ • maximum (5rem)   — never larger than this
+Now we don't need breakpoint handling for the heading and subheading! */
+.banner__title {
+ font-size: clamp(2.4rem, 8vw, 5rem);
+ color: #e8f5d8;
+ text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5); /* text-shadow improves legibility on the gradient background */
+ margin-bottom: 0.6rem;
+ letter-spacing: 0.01em;
+}
+
+.banner__subtitle {
+ font-size: clamp(1rem, 2.5vw, 1.4rem);
+ color: #b8d49a;
+ letter-spacing: 0.1em;
+ font-style: italic;
+}
+
+/* so we've got this cool full-screen banner, but how will users know to scroll instead of trying to find a place to click?
+We can give them a visual prompt! We'll add an HTML span with something like "Scroll to explore" and we can make it bounce a bit up and down and pulse visually to draw their eye and indicate there's more below! */
+
+/* If you can't tell, I loooove my subtle transitions and clever little interactions, and defining animations and keyframes in CSS is SOOOOO SATISFYING. */
+.banner__scroll-hint {
+ position: absolute;
+ bottom: 5.5rem;  /* Sits above the SVG tree-line ::after element */
+ left: 50%;
+ transform: translateX(-50%); /* the combination of left: 50% and translateX(-50%) centers the element */
+ color: rgba(184, 212, 154, 0.65); /* this colour works with both themes, so hard-coded it */
+ font-size: 0.78rem;
+ letter-spacing: 0.12em;
+ text-transform: uppercase;
+ animation: bounce-hint 2.2s ease-in-out infinite; /* the animation uses the bounce-hint keyframes below, lasts for 2.2 seconds, isn't jerky, and runs constantly */
+ white-space: nowrap;  /* Prevents wrapping on narrow viewports */
+}
+
+@keyframes bounce-hint {
+ /* Subtle vertical oscillation to draw the eye downward and opacity also pulses for added visual interest. */
+ /* it has 7 pixels of vertical travel and the opacity shifts from 100% (1) to 65% (0.65) */
+ 0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.65; } /* this is the state at the start (0%) and end (100%) of the animation */
+ 50%  { transform: translateX(-50%) translateY(7px); opacity: 1; } /* this is the state at the midpoint (50%) of the animation */
+}
+
+
+/* Part 5: Site Wrapper */
+/* Everything that isn't the header or footer is part of the main site. To control how that appears, we're going to wrap it in a grid layout (hence "site wrapper"). */
+/* The navbar is fixed width (we set that waaaaay up at the top), the main body content is "everything else", and the footer is pushed to the bottom. */
+.site-wrapper {
+ display: grid;
+ grid-template-columns: var(--sidebar-w) 1fr; /* this declares two columns: one is "sidebar width", the next is "1fr". If there were a third parameter, we'd have three columns. */
+ /* Education! 1fr = "one fraction of remaining space" — the main column takes all space left after the fixed-width sidebar. if we said "1fr 1fr" we would get two columns, evenly splitting the space. Some layouts may want to be more precise, but we're aiming simple. */
+ align-items: stretch;
+ flex: 1;  /* Stretch to fill body flex container height, this pushes the footer down */
+}
+
+
+/* Part 6: Sidebar navigation */
+/* We have a few things going on here.
+ We need to set up the sidebar's position, size, and behaviour.
+ We need to create the "drawer" effect with a close button for mobile.
+ We can add a title to the menu for mobile context.
+ We need to set the colours and styles for the entries, as well as the hover and selected modes.
+ The stories need an expandable section, and i think we can make that fancy with a rotating chevron (tied to the aria state, so we don't have to write too many extra classes!) */
+
+ .sidebar {
+ background: var(--color-nav-bg); /* set. that. colour! */
+ position: sticky; /* this sticks it within the site wrapper, so it'll follow on scroll but won't slide out of bounds */
+ top: var(--header-h); /* this makes sure it is below the header */
+ max-height: calc(100dvh - var(--header-h)); /* this tells it to fill the whole height of the screen, except for the header */
+ overflow-y: auto; /* if we somehow add enough stuff (or have a really long story section) this'll let it scroll up and down */
+ overflow-x: hidden; /* this will prevent it from sticking out into the rest of the page */
+ scrollbar-width: thin;
+ scrollbar-color: var(--color-nav-active) transparent;
+ flex-shrink: 0;  /* This turns off the shrinking inherent to flex, this way the navbar doesn't squish further than the width we set. */
+}
+.sidebar__inner {
+ padding: 1rem 0 2rem; /* we'll make the insides just a bit smaller */
+}
+
+/* The close button (×) is only visible on mobile (when the sidebar is a slide-in drawer). We'll hide it on desktop. */
+.sidebar__close {
+ display: none; /* hide and seek! */
+ background: none;
+ border: none;
+ color: var(--color-nav-text);
+ font-size: 1.2rem;
+ cursor: pointer;
+ padding: 0.5rem 1rem;
+ width: 100%;
+ text-align: right;
+ opacity: 0.7; /* it'll start at 70% opaque */
+ transition: opacity 0.15s;
+}
+
+.sidebar__close:hover {
+ opacity: 1; /* it solidifies on hover for a visual indicator */
+}
+
+/* Unit name inside the mobile sidebar header. It's in the header on desktop, so we'll hide it by default here and reveal it in the mobile styles. */
+.sidebar__title {
+ display: none; /* hidden */
+ padding: 0.25rem 1.25rem 1rem;
+ font-size: 0.82rem;
+ color: var(--color-nav-text); /* colour reference */
+ opacity: 0.7;
+ border-bottom: 1px solid rgba(255, 255, 255, 0.08); /* this will work on both themes, so we can hardcode it */
+ margin-bottom: 0.25rem;
+}
+
+/* The nav bar has both <a> links and <button> expand toggles, and we want them to look the same, so we'll set their styles together. */
+.nav-list,
+.nav-children {
+ list-style: none;
+ padding: 0;
+ margin: 0;
+}
+
+.nav-list a,
+.nav-expand {
+ display: flex;
+ align-items: center;
+ width: 100%;
+ padding: 0.6rem 1.25rem;
+ color: var(--color-nav-text); /* colour reference */
+ text-decoration: none;
+ font-size: 0.9rem;
+ background: none;
+ border: none;
+ cursor: pointer;
+ text-align: left;
+ transition: background 0.15s, color 0.15s;
+ gap: 0.5rem;
+ font-family: inherit;  /* Buttons don't inherit body font by default */
+}
+
+.nav-list a:hover,
+.nav-expand:hover {
+ background: var(--color-nav-hover); /* colour reference */
+ color: #ffffff; /* this will work on both themes, so we can hardcode it */
+}
+
+/* Whichever page we're on (the "active" page) gets a distinct background. We can declare this for both the aria context and the "active" class (aria-current="page" is the accessible marker; .active is the visual marker). We set both in the HTML on each page. */
+.nav-list a.active {
+ background: var(--color-nav-active); /* colour reference */
+ color: #e8f5d8;
+ font-weight: bold;
+}
+
+/* Let's build expandable nav items! 
+We'll mark them with a chevron ">" and have it point downward (sorta like "v", but not the vee-character) using a rotate transform.
+This'll be triggered by JavaScript, which will also handle the accordion menu expansion. */
+
+.nav-expand {
+ justify-content: space-between; /* space-between will push the chevron to the right */
+}
+
+/*
+ The chevron (›) rotates 90° when the section is expanded.
+ MDN transform rotate: https://developer.mozilla.org/en-US/docs/Web/CSS/transform-function/rotate
+ Using transition gives a smooth rotation animation, instead of just blinking the symbol to the new orientation.
+*/
+.nav-expand .chevron {
+ font-size: 0.7rem;
+ transition: transform 0.25s ease; /* Here's where we define the transition that cares about the transform in the expanded style just below */
+ display: inline-block;  /* Required for transform to apply to inline content */
+ flex-shrink: 0;
+}
+
+/* I'm trying to use this pattern everywhere I can: we're linking the aria context and the visual marker to what the JavaScript is controlling, which keeps them in sync. */
+.nav-expand[aria-expanded="true"] .chevron {
+ transform: rotate(90deg); /* this is the transform that the transition above cares about */
+}
+
+/* HOW TO BUILD AN ACCORDION */
+/* the effect of expanding a section when the parent item is clicked is called an accordion. We do this with a few parts.
+First, we set the child list items to max-height: 0. We set the overflow to hidden so it'll clip the contents (instead of them weirdly overlapping or getting a scroll bar). We also define a transition on the max-height property to make it smooth.
+Next, we create an "expanded" class with max-height: ## (something large-but-not-too-large, or the animation times weirdly). Given the nature of our site, I'm going to arbitrarily choose 400px because I don't think it'll get larger than that. FAMOUS LAST WORDS. If the Stories section (which is where this'll be used) gets too big, we could add another layer to the menu for each year. 
+Finally, we'll write some JavaScript to check the "expanded" state of the parent item and apply or remove the expanded class/aria. */
+.nav-children {
+ overflow: hidden;  /* Clips content when max-height is 0 */
+ max-height: 0;
+ transition: max-height 0.3s ease; /* make it smooth */
+ background: rgba(0, 0, 0, 0.12);  /* Slight darkening to visually indent children */
+}
+
+.nav-children.is-open {
+ max-height: 400px;  /* Hopefully large enough to never clip the child list (JO! Stop saying that!) */
+}
+
+/* finally, we'll wrap up some basic style for the nav items. Phew! */
+/* Child items are indented and slightly smaller. Visual indicator of hierarchy */
+.nav-children a {
+ padding-left: 2.25rem;
+ font-size: 0.85rem;
+ opacity: 0.8;
+}
+
+.nav-children a:hover {
+ opacity: 1; /* make them solid on hover */
+}
+
+/* add a thin black line as a visual separator between nav items */
+.nav-divider {
+ height: 1px;
+ background: rgba(255, 255, 255, 0.07); /* works with both themes, hardcoding */
+ margin: 0.4rem 1rem; /* REMember that "rem" is relative to the font size, so if a browser preferences overrides what we're doing (like page zoom) everything should scale nicely */
+}
+
+
+/* Part 7: Mobile Overlay */
+/* you know how when you're looking at a site on your phone and you open the menu and then you tap outside the menu and the menu closes?
+This is how that works. */
+/* We put the navbar drawer above the rest of the page (z-index 150) and juuuuust underneath it (z-index 149) we put a 55% opaque "cover" over the rest of the page. */
+/* Because we only want this visible on mobile when the nav drawer is open, we'll start it with display: none and then switch the display using another class and some JavaScript. */
+.sidebar-overlay {
+ display: none;
+ position: fixed;
+ inset: 0;
+ background: rgba(0, 0, 0, 0.55);
+ z-index: 149;
+}
+
+.sidebar-overlay.is-active {
+ display: block; /* when it is active, show it! */
+}
+
+/* Part 8: General Main Page Content */
+/* NOW we get into the "main part" of the site. */
+/* Waaay back up in part 5, we told the site-wrapper that it is a "grid" layout. This gives us easy control of how the parts of the page flow. Here is where we set up some basics of that layout. */
+
+.main-content {
+ padding: 2rem 2.5rem 3rem;
+ min-width: 0;  /* If we don't set this, then the grid items won't shrink past their contents. Seems like a great thing until you have a long word or wide image and it totally blows apart your page. Setting this allows the grid elements to shrink further than their contents. We'll handle that gracefully with some aspect-ratio and object-fit stuff later. */
+}
+
+/* Section heading used at the top of each page (under the header) */
+.page-title {
+ font-size: 1.75rem; /* bigger than usual */
+ color: var(--color-accent); /* colour reference! */
+ margin-bottom: 0.4rem;
+ padding-bottom: 0.5rem;
+ border-bottom: 2px solid var(--color-border); /* colour reference! */
+}
+
+/* Subsection headings further down each page */
+.page-subtitle {
+ font-size: 0.92rem;
+ color: var(--color-text-muted); /* colour reference! */
+ margin-bottom: 2rem;
+ font-style: italic;
+}
+
+/* Part 9: Home Page Content */
+/* The home page is a stack of blocks. Each block is a two-column grid: 1/3 image, 2/3 text. We can reverse every other one for a nice visual flow.
+This is an important accessibility point: just because it looks nice visually doesn't mean it's good for accessibility.
+Visually, the page goes:
+
+[img][Some Text Here]
+[Some Text Here][img]
+[img][Some Text Here]
+
+To a screen reader, this is awkward because it'll go in linear order:
+
+[describe picture 1] [Text accompanying picture 1] [text accompanying picture 2] [describe picture 2] [describe picture 3] [text accompanying picture 3]
+
+That's not great for flow and comprehension.
+
+When we reverse the even blocks, we'll only do it visually. That way a screen reader will have a much more consistent experience:
+[picture 1] [text 1] [picture 2] [text 2] [picture 3] [text 3]
+
+This will also make it easier for the Scouts to update the page because the HTML will be consistent as well. */
+
+/* defining the container for the blocks */
+.content-blocks {
+ display: flex;
+ flex-direction: column; /* we want the blocks to arrange in a column (stacked vertically) */
+ gap: 3.5rem;  /* Lots of vertical spacing between blocks for readability */
+ margin-top: 0.5rem;
+}
+
+/* defining a "normal" block (image on left) */
+.content-block {
+ display: grid;
+ grid-template-columns: 1fr 2fr;  /* 1/3 image, 2/3 text */
+ gap: 2rem;
+ align-items: start;  /* Align both the text and the image to the top of the block. Prevents image stretching to match text height */
+}
+
+/* defining a "reversed" block (image on right) */
+.content-block--reverse {
+ grid-template-columns: 2fr 1fr;  /* 2/3 text, 1/3 image */
+}
+
+/* This is how we tell the image to show up second in the reversed blocks */
+.content-block--reverse .content-block__image {
+ order: 2; /* in the code, image will be first, this sets it to second */
+}
+
+/* Now we'll set up the image block. These might not actually have images, so we'll make a placeholder gradient to keep the layout consistent but not have big empty spaces (because fancy) */
+.content-block__image {
+ aspect-ratio: 1 / 1;
+ border-radius: 8px; /* rounded corners look nice, ask my about my 6mm corner punch! */
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ overflow: hidden; /* overflow breaks layouts, and we don't want scroll bars, so if something weird happens and it goes outside the box, we'll just not show it! */
+ box-shadow: 0 4px 18px var(--color-shadow); /* hello colour reference */
+ font-size: 4rem;
+ background: var(--color-nav-active); /* my old friend */
+}
+
+/* this is associated with the "img" tag, which is a piece of HTML that will be present IF there is an actual image file in this block. */
+.content-block__image img {
+ width: 100%;
+ height: 100%;
+ object-fit: cover; /* object-fit: cover fills the space without stretching. It crops the content if necessary. This miiiiiight get weird, but we'll burn that bridge when we cross it...
+ MDN: https://developer.mozilla.org/en-US/docs/Web/CSS/object-fit */
+}
+
+/* No image? No problem!
+Here we'll define a placeholder background in case there isn't an image. Because I'm overdoing this, I'm defining three potential filler colours (they each should work with both themes, so I'm hard-coding them). To use these in the page, just add the "--[colour]" to the "content-block__image" classname. */
+.img-placeholder-icon {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ width: 100%;
+ height: 100%;
+ opacity: 0.7;
+}
+.content-block__image--moss  { background: linear-gradient(135deg, #2d5a1b, #4a8a2a); } /* dark-ish to light-ish green, at a jaunty 135° */
+.content-block__image--bark  { background: linear-gradient(135deg, #5c3d1a, #8b6220); } /* dark-ish brown to mid brown */
+.content-block__image--slate { background: linear-gradient(135deg, #2a3d2a, #3d5a3d); } /* dark-ish blue-grey to mid blue-grey (notice a pattern?) */
+
+/* finally, we'll set up the formatting for the text blocks */
+/* the header in each block, using the <h2> HTML tag (which is an important signpost for accessibility) */
+.content-block__text h2 {
+ font-size: 1.35rem;
+ color: var(--color-accent); /* colour, you guessed it, reference! */
+ margin-bottom: 0.6rem;
+}
+
+/* the paragraph text in each block, using the <p> html tag (again, important for accessibility) */
+.content-block__text p {
+ color: var(--color-text);
+ margin-bottom: 0.85rem;
+}
+
+/* we're going to remove spacing below the last bit of paragragh text in the block so there's no awkward empty space and the bottom of the text aligns with the bottom of the image (hopefully?!) */
+.content-block__text p:last-child {
+ margin-bottom: 0;
+}
+
+/* Part 10: THE CALENDAR */
+/* AKA: FUN WITH GRID */
+/* Each piece of the calendar (month) will be a separate card. We want those to arrange themselves IN ORDER across the page (left to right) and then down. We also want that to respond to the size of the screen so we're not wasting space.
+We could do this with breakpoints at certain page widths (remember breakpoints? I mentioned them in the banner text sizing.) but that's a lot of work and not very future-proof.
+Instead, we're going to set up a rule that tells the browser:
+
+"Create as many columns as can fit across, but each column has to be at least 220px wide. If there's any leftover space, expand the columns equally to fill it."
+
+To do this, we use a grid-template-columns parameter with a repeating auto-fil and define a minimum and maximum width.
+
+MDN grid-template-columns: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/grid-template-columns
+MDN repeat(): https://developer.mozilla.org/en-US/docs/Web/CSS/repeat
+MDN auto-fill: https://developer.mozilla.org/en-US/docs/Web/CSS/repeat#auto-fill
+MDN minmax(): https://developer.mozilla.org/en-US/docs/Web/CSS/minmax
+*/
+/* Now we just start at the top of the page and work our way through the elements */
+
+/* the page title */
+.calendar-intro {
+ color: var(--color-text-muted);
+ margin-bottom: 1.75rem;
+ font-style: italic;
+}
+
+/* defining the grid container */
+.calendar-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); /* here's that fr again, helping us make even columns */
+ gap: 1.25rem;
+}
+
+/* defining the month cards */
+.calendar-card {
+ background: var(--color-card-bg);
+ border: 1px solid var(--color-border);
+ border-radius: 8px;
+ overflow: hidden;  /* Clips the card header's background to the rounded corners, otherwise you get a funny overlap */
+ box-shadow: 0 2px 8px var(--color-shadow);
+ transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* what happens when you hover on a month? */
+.calendar-card:hover {
+ transform: translateY(-3px);  /* it slightly lifts... */
+ box-shadow: 0 8px 20px var(--color-shadow); /* and gets a shadow */
+}
+
+/* card header */
+.calendar-card__header {
+ background: var(--color-nav-active);  /* Same green as active nav item, it's our consistent accent colour */
+ color: #e8f5d8; /* hardcoding a colour because I can't recall if I wanted to match this to something else. it's sorta-eggshell */
+ padding: 0.55rem 1rem;
+ font-size: 0.88rem;
+ font-weight: bold;
+ letter-spacing: 0.07em;
+ text-transform: uppercase; /* make the month name always uppercase, just in case someone forgets it in the page code */
+}
+
+/* card body */
+.calendar-card__body {
+ padding: 0.75rem 1rem;
+}
+
+/* the contents of the card will be a bulleted list, so we'll use the <ul><li> HTML tags to keep it simple and accessible */
+.calendar-card__body ul {
+ list-style: none;  /* Though we're using a bulleted list, we're overriding most of the style, so we'll remove the default bullets */
+ padding: 0;
+ margin: 0;
+}
+
+/* here's the list item <li> format */
+.calendar-card__body li {
+ padding: 0.35rem 0;
+ font-size: 0.87rem;
+ color: var(--color-text); /* main text colour */
+ border-bottom: 1px solid var(--color-border); /* main border colour */
+ display: flex;
+ flex-direction: column;  /* Stack vertically: event name over event date */
+ gap: 0.1rem;
+}
+
+/* for the last item in each card, remove the bottom border and any padding to avoid empty space, similar to our "p:last-child" construct in the home page */
+.calendar-card__body li:last-child {
+ border-bottom: none;
+ padding-bottom: 0;
+}
+
+/* because we want the event name to appear above the event date and not just in a long, wrapped line, we're going to break that apart in the HTML with <span>. We can format the name and the date differently. */
+/* here's the name... */
+.event-name {
+ font-size: 0.87rem;
+}
+
+/* ...and the date. */
+.event-date {
+ font-size: 0.75rem;
+ color: var(--color-amber); /* this is the same colour we'll use in the citations on the Story pages — a consistent secondary accent. */
+ font-style: italic;
+}
+
+/* Part 11: Information Page */
+/* We're just going to put basic information and details about the unit on this page, so it should be pretty straightforward.
+We'll account for basic HTML structure: h2, p, ul, li... If anyone wants to get fancier later, we can work on that... */
+/* EDUCATION! "ch" is a unit that basically means "characters", so like "This has 22 characters" is 22ch wide. We can use this to constrain the paragraph line length for ease of reading. 80 is the recommended upper end and we have generous spacing in the design, so i'm going with 72ch.
+W3C styling: https://www.w3.org/WAI/tutorials/page-structure/styling/
+*/
+
+/* set. that. width! */
+.info-content {
+ max-width: 72ch;
+}
+
+/* in-page headers */
+.info-content h2 {
+ font-size: 1.35rem;
+ color: var(--color-accent);
+ margin: 2.25rem 0 0.75rem;
+ padding-bottom: 0.35rem;
+ border-bottom: 1px solid var(--color-border);
+}
+
+/* first section on the page shouldn't have top margin to keep it clean (oh, hello <element>:first-child construct!) */
+.info-content h2:first-child {
+ margin-top: 0; 
+}
+
+/* paragraph content */
+.info-content p {
+ margin-bottom: 1rem;
+ color: var(--color-text);
+}
+
+/* unordered lists */
+.info-content ul {
+ margin-bottom: 1rem;
+ color: var(--color-text);
+}
+
+/* list items */
+.info-content li {
+ margin-bottom: 0.4rem;
+}
+
+/* Image handling - I'm putting this in with info because convenient, but it applies to both info and project pages */
+/* going to use <figure> and <fig-caption> because using semantic tags with built-in accessibility is good! */
+.content-image {
+ margin: 2rem 0;
+ margin-inline-start: 0;
+ margin-inline-end: 0;
+ padding:0;
+}
+
+/* this is the placeholder container */
+.content-image__box {
+ width: 100%;
+ aspect-ratio: 16 / 9; /* this can be overridden in individual frames to 4/3 or 1/1 or whatever else fits the picture */
+ background-color: var(--color-bg-alt); /* using this to give a bit of definition to the image block */
+ border: 2px dashed var(--color-border);
+ border-radius: 6px;
+ /* Center the image inside the box. */
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ overflow: hidden;  /* no shrinking/scrollbars */
+}
+
+/* this is the placeholder SVG */
+.content-image__icon {
+ color: var(--color-border);
+ opacity: 0.6;
+ width: clamp(48px, 10%, 80px); /* using clamp again to allow the icon to scale */
+ height: auto;
+}
+
+/* figcaption sits below the image, centered and slightly muted */
+/* Accessibility note: Screen readers interpret this as alt text! */
+.content-image figcaption {
+ margin-top: 0.5rem;
+ font-size: 0.85rem; /* HEY! FUTURE JO! Try turning the font sizes into variables. That way you can control them site-wide and also have that accessibility preferences menu from the "dream" plan! */
+ color: var(--color-text-muted);
+ text-align: center;
+ font-style: italic;
+}
+
+
+/* PArt 12: Stories list page */
+/* The Stories page will have cards (similar to the calendar) for each adventure/outing the Scouts want to document. Unlike the calendar, I'm going to emphasise a horizontal flow: each story will be a full-width block in a stack and they'll nudge sideways on hover (instead of the up-and-down on the calendar cards). Each story card will link to a child page with individual quotes, we'll get to those next. */
+/* Because we're streamlining accessibility and style, we're going to set up the WHOLE CARD as an <a> element. This way, keyboard navigation, right-click open-in-tab, screen readers, mobile taps, and regular clicks all work without extra effort. */
+/* within each card, we'll have a two-column layout. The first column will have three rows: title, date, and description. The second column will just have one: an arrow pointing to the right, centered vertically in the card. This will behave a bit like the calendar hover and a bit like the "scroll-down" hint on the hero banner. */
+
+/* list container */
+.stories-list {
+ display: flex;
+ flex-direction: column;
+ gap: 1rem;
+ margin-top: 0.5rem;
+}
+
+/* story card */
+.story-card {
+ background: var(--color-card-bg);
+ border: 1px solid var(--color-border);
+ border-radius: 8px;
+ padding: 1.25rem 1.5rem;
+ display: grid;
+ grid-template-columns: 1fr auto; /* two columns, the right one (arrow) is as wide as it needs to be, the left one takes up all the remaining space */
+ grid-template-rows: auto auto auto; /* three rows, size them according to their contents */
+ gap: 0.25rem 1rem;
+ align-items: start;
+ text-decoration: none;  /* normally, an <a> element would have an underline and be blue/purple. we don't want that, so this removes underline... */
+ color: inherit;         /* ...and this inherits the proper text style */
+ box-shadow: 0 2px 6px var(--color-shadow);
+ transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+/* Hover makes the card nudge slightly to the side, switches the border ot the accent colour, and adds a shadow */
+.story-card:hover {
+ transform: translateX(5px);
+ border-color: var(--color-accent);
+ box-shadow: 0 6px 18px var(--color-shadow);
+ text-decoration: none; /* and we get to redefine the "don't be underlined... */
+ color: inherit;        /* ...and blue/purple" like above */
+}
+
+/* style the Title */
+.story-card__title {
+ font-size: 1.1rem;
+ color: var(--color-accent);
+ font-weight: bold;
+ grid-column: 1;
+}
+
+/* accent the title on the card when hovering */
+.story-card:hover .story-card__title {
+ color: var(--color-accent-lt);
+}
+
+/* style the date (using the same colour as the dates on the calendar) */
+.story-card__date {
+ font-size: 0.8rem;
+ color: var(--color-amber);
+ font-style: italic;
+ grid-column: 1;
+}
+
+/* style the event description */
+.story-card__desc {
+ font-size: 0.9rem;
+ color: var(--color-text-muted);
+ grid-column: 1;
+ line-height: 1.6;
+ margin-top: 0.15rem;
+}
+
+/* Arrow spans all 3 rows in column 2 and centers vertically */
+.story-card__arrow {
+ font-size: 1.2rem;
+ color: var(--color-accent);
+ grid-column: 2;
+ grid-row: 1 / 4;  /* Span from row line 1 to row line 4 (all 3 rows) */
+ align-self: center;
+ transition: transform 0.15s ease; /* smooth the nudge transform */
+}
+
+/* nudge the arrow! */
+.story-card:hover .story-card__arrow {
+ transform: translateX(4px);  /* Arrow nudges right on hover to reinforce direction */
+}
+
+/* Part 13: Story Pages */
+/* To keep the visual flow unified, we're going to use full-width blocks for each recollection, similar to the full-width blocks for the Story list page.
+These ones aren't links though, so we don't need to be as fancy. */
+/* HTML gives us a perfect construct for this: <article>, <blockquote>, and <cite>. We can use a left-border accent to use common pattern (meaning: folks know that an indented vertical line next to text means it's a quote) and clean up the presentation. */
+
+/* the "go back!" link sits above the story title, providing a clear escape route to the Story list, just in case it is too perilous or they didn't bring enough water. */
+.story-back-link {
+ display: inline-flex;
+ align-items: center;
+ gap: 0.35rem;
+ font-size: 0.88rem;
+ color: var(--color-text-muted);
+ text-decoration: none;
+ margin-bottom: 1.25rem;
+ transition: color 0.15s;
+}
+
+/* standard "accent on hover" pattern for the back link */
+.story-back-link:hover {
+ color: var(--color-accent);
+}
+
+/* at the top of each story we can include details like date, location, and how many Scouts. We'll handle that more in the HTML. For now, we'll just give basic styling. */
+.story-meta {
+ font-size: 0.88rem;
+ color: var(--color-text-muted);
+ margin-bottom: 2rem;
+ display: flex;
+ gap: 1.5rem;
+ flex-wrap: wrap;  /* Wraps to next line on narrow screens */
+}
+
+/* Here's the recollection cards. */
+/* container for all of them */
+.recollections {
+ display: flex;
+ flex-direction: column; /* vertical stack */
+ gap: 2rem;
+}
+
+/* individual card */
+.recollection {
+ background: var(--color-card-bg);
+ border-left: 4px solid var(--color-accent);
+ border-radius: 0 8px 8px 0;  /* Rounded only on the right */
+ padding: 1.5rem 1.5rem 1.25rem;
+ box-shadow: 0 2px 8px var(--color-shadow);
+}
+
+/* style for <blockquote> element */
+.recollection blockquote {
+ font-size: 1rem;
+ line-height: 1.8;  /* Extra space for quotes */
+ color: var(--color-text);
+ margin: 0 0 1rem 0;
+ font-style: italic;  /* As a general convention, blockquote text is italicised */
+}
+
+/* style for paragraphs <p> within a blockquote */
+.recollection blockquote p {
+ margin: 0 0 0.75rem;
+}
+
+/* trim the bottom margin off the last line of the quote */
+.recollection blockquote p:last-child {
+ margin-bottom: 0;
+}
+
+/* style for the Scout's name */
+.recollection cite {
+ font-style: normal;  /* <cite> is italic by default. We're overriding it for the name attribution */
+ font-size: 0.87rem;
+ color: var(--color-amber);  /* Here's that accent text colour (calendar and event dates too!) */
+ font-weight: bold;
+ display: block;
+}
+
+/* I've memorised that em-dash is ALT+0151 on Windows and ALT+SHIFT+[dash] on Mac, but I don't expect the Scouts to. So instead, we'll add the em-dash before the cite automagically. */
+/* well, not really magic, just using the ::before pseudo-element to have it pop in before the cite content */
+.recollection cite::before {
+ content: '\2014\00a0'; /* \2014 = em-dash (—), \00a0 = non-breaking space */
+}
+
+/* PART 14: Stuff involving years */
+
+/* calendar overview */
+/* pretty much the same thing as the stories list, just with fewer pieces */
+
+.year-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.year-card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 2px 6px var(--color-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.year-card:hover {
+  transform: translateX(5px);
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 18px var(--color-shadow);
+  text-decoration: none;
+  color: inherit;
+}
+
+.year-card__year {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: var(--color-accent);
+}
+
+.year-card:hover .year-card__year {
+  color: var(--color-accent-lt);
+}
+
+.year-card__note {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  grid-column: 1;
+}
+
+.year-card__arrow {
+  font-size: 1.2rem;
+  color: var(--color-accent);
+  transition: transform 0.15s ease;
+}
+
+.year-card:hover .year-card__arrow {
+  transform: translateX(4px);
+}
+
+/* year headings on stories */
+.stories-year {
+  font-size: 0.85rem;
+  color: var(--color-amber);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+  margin-top: 1.75rem;
+}
+
+.stories-year:first-child {
+  margin-top: 0;
+}
+
+/* year lines in nav */
+.nav-year-label {
+  padding: 0.5rem 1.25rem 0.15rem 2.25rem;
+  font-size: 0.72rem;
+  color: var(--color-amber);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+
+
+/* PART 15: Projects */
+/* basically the same as stories, except the arrow-span is 2 for projects, 3 for stories */
+/* also matched the 72 character width of info page because prose blocks */
+.project-card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto auto;
+  gap: 0.25rem 1rem;
+  align-items: start;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 2px 6px var(--color-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.project-card:hover {
+  transform: translateX(5px);
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 18px var(--color-shadow);
+  text-decoration: none;
+  color: inherit;
+}
+
+.project-card__title {
+  font-size: 1.1rem;
+  color: var(--color-accent);
+  font-weight: bold;
+  grid-column: 1;
+}
+
+.project-card:hover .project-card__title {
+  color: var(--color-accent-lt);
+}
+
+.project-card__scout {
+  font-size: 0.8rem;
+  color: var(--color-amber);
+  font-style: italic;
+  grid-column: 1;
+}
+
+.project-card__desc {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  grid-column: 1;
+  line-height: 1.6;
+  margin-top: 0.15rem;
+}
+
+.project-card__arrow {
+  font-size: 1.2rem;
+  color: var(--color-accent);
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  transition: transform 0.15s ease;
+}
+
+.project-card:hover .project-card__arrow {
+  transform: translateX(4px);
+}
+
+.projects-year {
+  font-size: 0.85rem;
+  color: var(--color-amber);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+  margin-top: 1.75rem;
+}
+
+.projects-year:first-child {
+  margin-top: 0;
+}
+
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.project-meta {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  margin-bottom: 2rem;
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.project-body {
+  max-width: 72ch;
+}
+
+.project-body h2 {
+  font-size: 1.1rem;
+  color: var(--color-text);
+  margin: 2rem 0 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.project-body p {
+  line-height: 1.75;
+  margin-bottom: 1rem;
+  color: var(--color-text);
+}
+
+.project-body ul {
+  padding-left: 1.25rem;
+  margin-bottom: 1rem;
+  color: var(--color-text);
+}
+
+.project-body ul li {
+  line-height: 1.7;
+  margin-bottom: 0.35rem;
+}
+
+
+
+/* PART 16: Footer */
+/* Footers are pretty straightforward. We need to define colours and manage text alignment. For this site, we're also building a theme button, so we'll get that styled. */
+/* <footer> is a standard part of HTML, so we can refer to it directly. */
+footer {
+ background: var(--color-footer-bg);
+ color: var(--color-footer-text);
+ padding: 2rem 2.5rem;
+ /* margin-top: auto;  /* the whole footer lives in the flex body, and this pushes it to the bottom by making the space above it "all the rest". */
+}
+
+/* this is inside the footer */
+.footer-inner {
+ max-width: 1280px;
+ margin: 0 auto;   /* this centers the footer content on very wide screens */
+ display: flex;
+ flex-direction: column;
+ gap: 1rem;
+}
+
+/* formatting the links in the footer */
+.footer-links {
+ display: flex;
+ flex-wrap: wrap;  /* Links wrap to multiple lines if needed */
+ gap: 0.4rem 1.5rem;
+}
+
+/* style for the <a> elements in the footer */
+.footer-links a {
+ color: var(--color-footer-text);
+ text-decoration: none;
+ font-size: 0.88rem;
+ opacity: 0.82;
+ transition: opacity 0.15s, color 0.15s; /* this transition is similar to the body text transitions to allow the switch from light to dark mode to be smooth instead of abrupt */
+}
+
+/* on hover, the footer links go solid white. this works on both themes, so I hard-coded it */
+.footer-links a:hover {
+ opacity: 1;
+ color: #ffffff;
+}
+
+/* The footer-bottom holds the copyright text and the theme toggle. */
+.footer-bottom {
+ display: flex;
+ align-items: center;
+ justify-content: space-between; /* justify-content: space-between pushes them to opposite ends. */
+ flex-wrap: wrap; /* flex-wrap: wrap allows them to stack on narrow screens. */
+ gap: 0.75rem;
+ padding-top: 1rem;
+ border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* copyright text style */
+.footer-copy {
+ font-size: 0.8rem;
+ opacity: 0.55;
+}
+
+/* getting the theme button to look like a toggle takes a bit of fiddling. We're going to use this CSS on top of a JavaScript bit to control the interaction and appearance */
+.btn-theme {
+ display: flex;
+ align-items: center;
+ gap: 0.4rem;
+ background: rgba(255, 255, 255, 0.08); /* instead of coming up with a colour for this for each theme, we can use a very-translucent shade to lighten or darken the background colour. */
+ /* in this case, the RGB values of 255, 255, 255 mean white, so we're lightening it. */
+ border: 1px solid rgba(255, 255, 255, 0.18); /* slightly lighter [whatever the background is] */
+ color: var(--color-footer-text);
+ padding: 0.4rem 1rem;
+ border-radius: 20px;  /* Fully-rounded pill shape */
+ font-size: 0.83rem;
+ cursor: pointer;
+ transition: background 0.2s; /* smooth shift in the background colour */
+ font-family: inherit;  /* Buttons don't inherit body font in all browsers, so we override it here */
+}
+
+/* when hovered, the toggle gets lighter against the background */
+.btn-theme:hover {
+ background: rgba(255, 255, 255, 0.16);
+}
+
+
+/* ALL DONE! */
+/* Wait, no, HAHAHAHAH! */
+/* Time for the responsive layouts. */
+
+/* Part 17: Responsive Tablet Layout */
+/* Modern tablets are nearly the resolution of desktop monitors. All we really need to do is narrow the sidebar and some of the content.
+When we say "tablet", we're really talking about a viewport between 768 and 1024 pixels wide. Anything smaller than that is "mobile" and anything larger is "desktop".
+We can figure out how wide the viewport is (as well as a bunch of other things) with a @media query.
+
+MDN @media: https://developer.mozilla.org/en-US/docs/Web/CSS/@media
+
+When we do this, we'll override the --sidebar-w we set ALL the way at the top. We'll also change the main content padding (which applies across the whole "main" section of the site) and the calendar card widths. */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+ :root {
+   --sidebar-w: 200px;  /* Narrower sidebar */
+ }
+
+ .main-content {
+   padding: 1.5rem 1.75rem 2.5rem; /* slightly smaller padding (it's set to 2rem 2.5rem 3rem for desktop) */
+ }
+
+ .calendar-grid {
+   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); /* Slightly smaller minimum card width at tablet — fits 3 columns comfortably */
+ }
+} /* this whole chunk of styling is wrapped in the media query, so it is all dependent on the width. */
+
+/* Part 18: Responsive Mobile Layout */
+/* As noted above, this will use a @media query to figure out if the viewport is <768 pixels.
+Unlike tablet, we have a few more things to change here.
+
+1. Switch the nav bar from always present and sticky in the main body to hidden in a drawer off to the side.
+2. Show the menu button on the header and the troop label in the navbar.
+3. Add states for the drawer slide out.
+4. The main page img-text pairings need to be stacked and remove the reversed variants.
+5. The calendar needs to shrink.
+6. The story card contents need to stack vertically and they'll be full width so we don't need the bouncy arrow.
+7. The footer can shrink a bit and stack the copyright and theme toggle.
+
+Sounds like a lot, but it's really just a handful of values overriding a few things. */
+
+@media (max-width: 767px) {
+ :root {
+   --sidebar-w: 280px;  /* Slightly wider sidebar drawer, easier to poke */
+ }
+
+ /* Reveal the hamburger button */
+ .btn-hamburger {
+   display: block;
+ }
+
+ /* Convert sticky in-flow sidebar to fixed off-canvas drawer */
+ .sidebar {
+   position: fixed;
+   top: 0;
+   left: calc(-1 * var(--sidebar-w));  /* Start fully off-screen left. the calc is "take the sidebar width and make it negative, then move the left side of the sidebar that far left". */
+   height: 100dvh;   /* EDUCATION! dvh is "dynamic viewport height". It's sorta like vh, but doesn't include the address bar, so it should be mobile-safe */
+   height: 100vh;    /* Just in case the browser doesn't support "dvh", we'll also declare this in "vh". It should prioritize the first entry first, so if "dvh" works than we're good. If not, we have a fallback. */
+   /* MDN: Relative lenght units based on viewport https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length#relative_length_units_based_on_viewport */
+   z-index: 150;
+   transition: left 0.3s ease;  /* Animates the slide-in/out */
+   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+ }
+
+/* set the position for when the sidebar is open */
+ .sidebar.is-open {
+   left: 0;  /* Because this has a transition defined above, it'll slide into and out of view */
+ }
+
+ /* Reveal the close button inside the drawer */
+ .sidebar__close {
+   display: block;
+ }
+
+ /* Reveal the site title label inside the drawer */
+ .sidebar__title {
+   display: block;
+ }
+
+ /* Collapse to single-column layout */
+ .site-wrapper {
+   grid-template-columns: 1fr; /* The sidebar is now position: fixed and isn't in the grid, so only the main content column remains. */
+ }
+
+ /* smush main page content closer */
+ .main-content {
+   padding: 1.25rem 1.25rem 2.5rem;
+ }
+
+/* banner is closer to top of screen */
+ .banner {
+   padding: 3rem 1.5rem 5rem;
+ }
+
+ /* Stack image above text in content blocks */
+ .content-block,
+ .content-block--reverse {
+   grid-template-columns: 1fr;  /* Single column */
+ }
+
+ /* reset the --reverse image order */
+ .content-block--reverse .content-block__image {
+   order: 0;
+ }
+
+ /* Cap image width */
+ .content-block__image {
+   max-width: 260px;
+   margin: 0 auto;
+ }
+
+ /* Smaller calendar width */
+ .calendar-grid {
+   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+ }
+
+ /* Remove the grid from story cards */
+ .story-card {
+   grid-template-columns: 1fr;
+ }
+
+ /* no story card arrow */
+ .story-card__arrow {
+   display: none;
+ }
+
+ /* slightly smush the footer */
+ footer {
+   padding: 1.5rem 1.25rem;
+ }
+
+ /* Stack copyright and theme toggle vertically */
+ .footer-bottom {
+   flex-direction: column;
+   align-items: flex-start;
+ }
+} /* all wrapped in the @media query! */
+
+/* PART 19: the links page */
+/* no sidebar, no header, no footer, just a card with our name and some big buttons. */
+/* we're going to use the dvh -> vh structure (same as our mobile style) */
+/* each button is actually three columns: first is the icon, then the text, then an empty one the same width as the icon column to center the text */
+
+/* doing a page-level reset: set the basics, remove the site-wrapper grid, hide the sidebar */
+.links-page {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Full-viewport centering wrapper */
+.links-wrapper {
+  min-height: 100vh;   /* fallback */
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.25rem;
+  box-sizing: border-box;
+}
+
+/* Card that contains the header and buttons */
+.links-card {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* setting up our name and details at the top */
+.links-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 2rem;
+  text-align: center;
+}
+
+/* logo placeholder */
+.links-logo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.links-name {
+  font-size: 1.35rem;
+  font-weight: bold;
+  color: var(--color-text);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.links-tagline {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Stacked list of link buttons */
+.links-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* link buttons */
+/* WCAG 2.5.5 target size says at least 44x44. we'll make it comfy with min height of 56 px */
+.link-btn {
+  display: grid;
+  /* 3-column layout:
+      48px — icon placeholder
+      1fr — label (expands to fill remaining space)
+      48px — right spacer
+  */
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 0.75rem;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--color-text);
+  box-shadow: 0 2px 6px var(--color-shadow);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.link-btn:hover,
+.link-btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 18px var(--color-shadow);
+  text-decoration: none;
+  color: var(--color-text);
+  outline: none;
+}
+
+.link-btn:active {
+  transform: translateY(0);
+}
+
+/* Icon placeholder circle — swap for a real <img> or inline <svg> */
+.link-btn__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: 0.55rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.link-btn__label {
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  color: inherit;
+  line-height: 1.3;
+}
+
+/* Theme toggle sits below the buttons */
+.links-footer {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* On larger screens, add extra breathing room */
+@media (min-width: 480px) {
+  .links-wrapper {
+    padding: 2.5rem 1.5rem;
+  }
+
+  .link-btn {
+    min-height: 60px;
+  }
+}
+
+
+
+
+/* Phew! Now we're really really done with the css! */

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Troop 5339 — Eagle Scouts</title>
+ <script>
+   (function () {
+     var t = localStorage.getItem('theme');
+     if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+     document.documentElement.setAttribute('data-theme', t);
+   })();
+ </script>
+ <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+ <header class="site-header" role="banner">
+   <button class="btn-hamburger" id="btn-hamburger" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+   <p class="header-title"><strong>Troop 5339</strong> &mdash; Eagle Projects</p>
+ </header>
+
+ <div class="site-wrapper">
+
+    <!--  Nav bar! Nav structure is in nav.js and buildNav() in main.js renders it in the placeholder below -->
+ <nav class="sidebar" id="sidebar" aria-label="Site navigation">
+   <div class="sidebar__inner">
+    <button class="sidebar__close" id="sidebar-close" aria-label="Close navigation">&#x2715;</button>
+    <div class="sidebar__title" aria-hidden="true">Troop 5339</div>
+    <ul class="nav-list" id="site-nav-list" role="list"></ul> <!-- This is the nav menu placeholder! -->
+   </div>
+  </nav>
+
+  <main class="main-content" id="main-content">
+    <a class="story-back-link" href="../projects.html">&#8592; All Projects</a> <!-- we're using the same styling as the story pages, so most of the classes will have "story" in them... -->
+
+    <h1 class="page-title">Elementary School Landscape Restoration</h1>
+
+    <div class="project-meta"> <!-- contains some specifics, uses icons to indicate meaning -->
+       <span>&#128100; Addy Y.</span> <!-- &#128100; = "person silhouette" -->
+       <span>&#128197; Fall 2025</span> <!-- &#128197; = "calendar" -->
+       <span>&#128205; Beaverton, Oregon</span> <!-- &#128205; = "map pin" -->
+     </div>
+     <div class="project-body"> <!-- this holds the project details. It's 72 characters wide (like the info page) and has style support for <p>, <h2>, <ul>, and <img> -->
+       <p>Redesigning, repairing, and replanting the grounds of a local elementary school to improve accessibility and safety for students and staff and beautify their outdoor experience.</p>
+       <h2>What'd She Do?</h2>
+       <p>Addy planned and orchestrated a team of volunteers to accomplish many tasks:</p>
+       <ul>
+         <li>Dismantling and removing an aging ladder fence in front of the school</li>
+         <li>Pruning and weeding the entire area</li>
+         <li>Working with local businesses to donate and plant new shrubs</li>
+         <li>Designing and installing a new walking path from an exterior door to the sidewalk</li>
+         <li>Raising a sunken patio to make it level with a sidewalk</li>
+         <li>Fundraising to purchase and install four metal benches along the old fenceline</li>
+       </ul>
+       <figure class="content-image">
+            <!-- Image placeholder. Replace this div with an <img> tag when updating. -->
+         <div class="content-image__box" role="img" aria-label="Image placeholder">
+           <svg class="content-image__icon" viewBox="0 0 64 64" fill="none"
+                xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+             <rect x="2" y="10" width="60" height="44" rx="4" ry="4"
+                   stroke="currentColor" stroke-width="3"/>
+             <circle cx="18" cy="24" r="6" stroke="currentColor" stroke-width="3"/>
+             <polyline points="2,54 22,34 36,46 46,36 62,54"
+                       stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+           </svg>
+         </div>
+         <figcaption>Image placeholder &mdash; describe the image here!</figcaption>
+       </figure>
+
+     </div><!-- end of project-body -->
+   </main>
+ </div><!-- end of site-wrapper -->
+<!-- FOOTER -->
+<footer id="site-footer" role="contentinfo"></footer> <!-- footer placeholder -->
+
+ <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+ <script>window.NAV_PAGE = 'elem-landscape-2025'; window.NAV_DEPTH = 1;</script>
+ <script src="../js/nav.js"></script>
+ <script src="../js/main.js"></script>
+</body>
+</html>
+

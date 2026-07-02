@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Troop 5339 &mdash; EVENT NAME &mdash; MMM &rsquo;YY</title> <!-- UPDATE THIS -->
+ <script>
+   (function () {
+     var t = localStorage.getItem('theme');
+     if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+     document.documentElement.setAttribute('data-theme', t);
+   })();
+ </script>
+ <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+ <header class="site-header" role="banner">
+   <button class="btn-hamburger" id="btn-hamburger" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+   <p class="header-title"><strong>Troop 5339</strong> &mdash; EVENT NAME &mdash; MMM &rsquo;YY</p> <!-- UPDATE THIS -->
+ </header>
+
+ <div class="site-wrapper">
+
+ <nav class="sidebar" id="sidebar" aria-label="Site navigation">
+   <div class="sidebar__inner">
+    <button class="sidebar__close" id="sidebar-close" aria-label="Close navigation">&#x2715;</button>
+    <div class="sidebar__title" aria-hidden="true">Troop 5339</div>
+    <ul class="nav-list" id="site-nav-list" role="list"></ul>
+   </div>
+  </nav>
+
+  <main class="main-content" id="main-content">
+    <a class="story-back-link" href="../stories.html">&#8592; All Stories</a>
+
+    <h1 class="page-title">EVENT NAME &mdash; MMM &rsquo;YY</h1> <!-- UPDATE THIS -->
+
+     <div class="story-meta">
+       <span>&#128197; Month SD&ndash;ED, YYYY</span> <!-- UPDATE THIS -->
+       <span>&#128205; LOCATION, REGION</span> <!-- UPDATE THIS -->
+       <span>&#128101; X Scouts, Y Leaders</span> <!-- UPDATE THIS -->
+     </div>
+
+     <div class="recollections">
+
+        <!-- Make as many recollection blocks as you need -->
+       <article class="recollection">
+         <blockquote>
+           <p>What did the Scout say?</p>
+         </blockquote>
+         <cite>Name/Initial, Rank (Age)</cite>
+       </article>
+
+       <figure class="content-image">
+            <!-- Image placeholder. Replace this div with an <img> tag when updating. -->
+         <div class="content-image__box" role="img" aria-label="Image placeholder">
+           <svg class="content-image__icon" viewBox="0 0 64 64" fill="none"
+                xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+             <rect x="2" y="10" width="60" height="44" rx="4" ry="4"
+                   stroke="currentColor" stroke-width="3"/>
+             <circle cx="18" cy="24" r="6" stroke="currentColor" stroke-width="3"/>
+             <polyline points="2,54 22,34 36,46 46,36 62,54"
+                       stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+           </svg>
+         </div>
+         <figcaption>Image placeholder &mdash; describe the image here!</figcaption>
+       </figure>
+       
+     </div>
+   </main>
+ </div>
+ <footer id="site-footer" role="contentinfo"></footer>
+
+ <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+ <script>window.NAV_PAGE = 'LIKE-THE-FILE-NAME'; window.NAV_DEPTH = 1;</script> <!-- UPDATE THIS, then go update nav.js -->
+ <script src="../js/nav.js"></script>
+ <script src="../js/main.js"></script>
+</body>
+</html>

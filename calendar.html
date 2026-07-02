@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Troop 5339 — Unit Calendar</title>
+  <script>
+   (function () {
+     var t = localStorage.getItem('theme');
+     if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+     document.documentElement.setAttribute('data-theme', t);
+   })();
+ </script>
+ <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+ <header class="site-header" role="banner">
+   <button class="btn-hamburger" id="btn-hamburger" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+   <p class="header-title"><strong>Troop 5339</strong> &mdash; Events</p>
+ </header>
+
+ <div class="site-wrapper">
+
+    <!-- Nav bar! Nav structure is in nav.js and buildNav() in main.js renders it in the placeholder below -->
+ <nav class="sidebar" id="sidebar" aria-label="Site navigation">
+   <div class="sidebar__inner">
+    <button class="sidebar__close" id="sidebar-close" aria-label="Close navigation">&#x2715;</button>
+    <div class="sidebar__title" aria-hidden="true">Troop 5339</div>
+    <ul class="nav-list" id="site-nav-list" role="list"></ul> <!-- This is the nav menu placeholder! -->
+   </div>
+  </nav>
+
+  <!-- Here's the main content -->
+    <main class="main-content" id="main-content">
+     <h1 class="page-title">Events Calendar</h1>
+     <p class="page-subtitle">Browse events by year. Each page contains the schedule of Scout outings, meetings, and community activities.</p>
+        <!-- Using a structure like the Stories landing page, <a> tags for the card for each year -->
+     <div class="year-list" role="list">
+      <!-- I'll comment through the first one -->
+       <a class="year-card" href="calendar/2025.html" role="listitem"> <!-- sets up the anchor block-->
+         <span class="year-card__year">2025</span>
+         <span class="year-card__note">12 months &mdash; winter survey through year-end reflection</span>
+         <span class="year-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+       <a class="year-card" href="calendar/2024.html" role="listitem">
+         <span class="year-card__year">2024</span>
+         <span class="year-card__note">Selected events &mdash; placeholder archive</span>
+         <span class="year-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+     </div><!-- end of year-list -->
+
+   </main>
+ </div><!-- end of site-wrapper -->
+<!-- FOOTER -->
+ <footer id="site-footer" role="contentinfo"></footer> <!-- footer placeholder -->
+
+ <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+ <script>window.NAV_PAGE = 'calendar-overview'; window.NAV_DEPTH = 0;</script>
+ <script src="js/nav.js"></script>
+ <script src="js/main.js"></script>
+</body>
+</html>

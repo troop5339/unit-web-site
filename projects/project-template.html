@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Troop 5339 — Eagle Scouts</title>
+ <script>
+   (function () {
+     var t = localStorage.getItem('theme');
+     if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+     document.documentElement.setAttribute('data-theme', t);
+   })();
+ </script>
+ <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+ <header class="site-header" role="banner">
+   <button class="btn-hamburger" id="btn-hamburger" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+   <p class="header-title"><strong>Troop 5339</strong> &mdash; Eagle Projects</p>
+ </header>
+
+ <div class="site-wrapper">
+
+ <nav class="sidebar" id="sidebar" aria-label="Site navigation">
+   <div class="sidebar__inner">
+    <button class="sidebar__close" id="sidebar-close" aria-label="Close navigation">&#x2715;</button>
+    <div class="sidebar__title" aria-hidden="true">Troop 5339</div>
+    <ul class="nav-list" id="site-nav-list" role="list"></ul>
+   </div>
+  </nav>
+
+  <main class="main-content" id="main-content">
+    <a class="story-back-link" href="../projects.html">&#8592; All Projects</a>
+
+    <h1 class="page-title">NAME OF THE PROJECT</h1>
+
+    <div class="project-meta">
+       <span>&#128100; Scout A.</span> <!-- UPDATE THIS: Scout's first name and last initial -->
+       <span>&#128197; Fall 2025</span> <!-- UPDATE THIS: Season Year -->
+       <span>&#128205; Beaverton, Oregon</span> <!-- UPDATE THIS: City, State -->
+     </div>
+     <div class="project-body"> <!-- Write up the project here -->
+       <p>Summarize the project</p>
+
+       <h2>Community Need</h2>
+       <p>What need did the Scout identify?</p>
+
+       <h2>The Plan</h2>
+       <p>How did the Scout approach the project?</p>
+       <ul>
+         <li>Planning a thing</li>
+         <li>Organizing volunteers</li>
+         <li>Wrangling resources</li>
+         <li>Doing a thing</li>
+         <li>Doing another thing</li>
+         <li>Wrapping up a thing</li>
+       </ul>
+
+       <h2>The Outcome</h2>
+       <p>How did it turn out?</p>
+       <figure class="content-image">
+            <!-- Image placeholder. Replace this div with an <img> tag when updating. -->
+         <div class="content-image__box" role="img" aria-label="Image placeholder">
+           <svg class="content-image__icon" viewBox="0 0 64 64" fill="none"
+                xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+             <rect x="2" y="10" width="60" height="44" rx="4" ry="4"
+                   stroke="currentColor" stroke-width="3"/>
+             <circle cx="18" cy="24" r="6" stroke="currentColor" stroke-width="3"/>
+             <polyline points="2,54 22,34 36,46 46,36 62,54"
+                       stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+           </svg>
+         </div>
+         <figcaption>Image placeholder &mdash; describe the image here!</figcaption>
+       </figure>
+
+     </div>
+   </main>
+ </div>
+
+<footer id="site-footer" role="contentinfo"></footer>
+
+ <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+ <script>window.NAV_PAGE = 'LIKE-THE-FILE-NAME'; window.NAV_DEPTH = 1;</script> <!-- UPDATE THIS, then go update nav.js -->
+ <script src="../js/nav.js"></script>
+ <script src="../js/main.js"></script>
+</body>
+</html>
