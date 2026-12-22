@@ -9,46 +9,67 @@
      var t = localStorage.getItem('theme');
      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
      document.documentElement.setAttribute('data-theme', t);
+     var c = localStorage.getItem('contrast');
+     if (c && c !== '0') document.documentElement.setAttribute('data-contrast', c);
+     var f = localStorage.getItem('fontScale');
+     if (f && f !== '1') document.documentElement.style.setProperty('--font-scale', f);
    })();
  </script>
  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
- <header class="site-header" role="banner">
-   <button class="btn-hamburger" id="btn-hamburger" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
-   <p class="header-title"><strong>Troop 5339</strong> &mdash; Eagle Projects</p>
- </header>
+  <header class="site-header" role="banner">
+    <button class="btn-hamburger" id="btn-hamburger" aria-label="Open navigation" aria-controls="sidebar">&#9776;</button>
+    <p class="header-title"><strong>Troop 5339</strong> &mdash; Eagle Projects</p>
+  </header>
 
  <div class="site-wrapper">
 
     <!-- Nav bar! Nav structure is in nav.js and buildNav() in main.js renders it in the placeholder below -->
- <nav class="sidebar" id="sidebar" aria-label="Site navigation">
-   <div class="sidebar__inner">
-    <button class="sidebar__close" id="sidebar-close" aria-label="Close navigation">&#x2715;</button>
-    <div class="sidebar__title" aria-hidden="true">Troop 5339</div>
-    <ul class="nav-list" id="site-nav-list" role="list"></ul> <!-- This is the nav menu placeholder! -->
-   </div>
+  <nav class="sidebar" id="sidebar" aria-label="Site navigation">
+    <div class="sidebar__inner">
+      <button class="sidebar__close" id="sidebar-close" aria-label="Close navigation">&#x2715;</button>
+      <div class="sidebar__title" aria-hidden="true">Troop 5339</div>
+      <ul class="nav-list" id="site-nav-list" role="list"></ul> <!-- This is the nav menu placeholder! -->
+    </div>
   </nav>
 
     <!-- MAIN SECTION -->
   <main class="main-content" id="main-content">
     <h1 class="page-title">Eagle Scout Projects</h1>
-     <p class="page-subtitle">Scout-led projects to improve their community. Individual Scouts identify a need in their community and plan, organize, and lead a significant service project to address it and earn the rank of Eagle Scout.</p>
-     <!-- Here's the start of the list of projects. We're declaring it a list so accessibility tools know what's up. -->
-      <div class="projects-list" role="list">
-       <h2 class="projects-year" id="2026">2026</h2><!-- 2026 year-break -->
+    <p class="page-subtitle">Scout-led projects to improve their community. Individual Scouts identify a need in their community and plan, organize, and lead a significant service project to address it and earn the rank of Eagle Scout.</p>
+    <!-- Here's the start of the list of projects. We're declaring it a list so accessibility tools know what's up. -->
+    <div class="projects-list" role="list">
+      <h2 class="projects-year" id="2026">2026</h2><!-- 2026 year-break -->
 
+      <a class="project-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+        <span class="project-card__title">Occupational Therapy Play Boards</span> <!-- Give the project a title -->
+        <span class="project-card__scout">&#128100; Ava &mdash; Spring 2026</span> <!-- Who did it? -->
+        <span class="project-card__desc">Built and installed sensory play boards for childrens' occupational therapy.</span>  <!-- Summarize the project -->
+        <span class="project-card__arrow" aria-hidden="true">&#8250;</span>
+      </a>
 
-       <h2 class="projects-year" id="2025">2025</h2><!-- 2025 year-break -->
+      <a class="project-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+        <span class="project-card__title">Community Baseball Repair</span> <!-- Give the project a title -->
+        <span class="project-card__scout">&#128100; Lasini &mdash; Winter 2026</span> <!-- Who did it? -->
+        <span class="project-card__desc">Repaired and repainted dugouts for the Reedville Baseball club. Refurbished the gear storage shed.</span>  <!-- Summarize the project -->
+        <span class="project-card__arrow" aria-hidden="true">&#8250;</span>
+      </a>
+
+      <h2 class="projects-year" id="2025">2025</h2><!-- 2025 year-break -->
        
-        <a class="project-card" href="projects/elem-landscape-2025.html" role="listitem">  <!-- link to the project page -->
-         <span class="project-card__title">Elementary School Landscape Restoration</span> <!-- Give the project a title -->
-         <span class="project-card__scout">&#128100; Addy Y. &mdash; Fall 2025</span> <!-- Who did it? -->
-         <span class="project-card__desc">Redesigned, repaired, and replanted the grounds of a local elementary school to improve accessibility and safety for students and staff and beautify their outdoor experience.</span>  <!-- Summarize the project -->
-         <span class="project-card__arrow" aria-hidden="true">&#8250;</span>
-       </a>
-      </div><!-- end of stories-list -->
-   </main>
+      <a class="project-card" href="projects/2025-dec-elem-landscape.html" role="listitem">  <!-- link to the project page -->
+        <span class="project-card__title">Elementary School Landscape Restoration</span> <!-- Give the project a title -->
+        <span class="project-card__scout">&#128100; Addy &mdash; Fall 2025</span> <!-- Who did it? -->
+        <span class="project-card__desc">Redesigned, repaired, and replanted the grounds of a local elementary school to improve accessibility and safety for students and staff and beautify their outdoor experience.</span>  <!-- Summarize the project -->
+        <span class="project-card__arrow" aria-hidden="true">&#8250;</span>
+      </a>
+
+
+      <h2 class="projects-year" id="2024">2024</h2><!-- 2024 year-break -->
+
+    </div><!-- end of projects-list -->
+  </main>
  </div><!-- end of site-wrapper -->
 <!-- FOOTER -->
  <footer id="site-footer" role="contentinfo"></footer> <!-- footer placeholder -->

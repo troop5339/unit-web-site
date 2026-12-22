@@ -9,6 +9,10 @@
      var t = localStorage.getItem('theme');
      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
      document.documentElement.setAttribute('data-theme', t);
+     var c = localStorage.getItem('contrast');
+     if (c && c !== '0') document.documentElement.setAttribute('data-contrast', c);
+     var f = localStorage.getItem('fontScale');
+     if (f && f !== '1') document.documentElement.style.setProperty('--font-scale', f);
    })();
  </script>
  <link rel="stylesheet" href="../css/styles.css" />
@@ -31,76 +35,80 @@
   </nav>
 
   <!-- Here's the main content -->
-    <main class="main-content" id="main-content">
-     <h1 class="page-title">Events Calendar</h1>
-     <p class="calendar-intro">Upcoming and recent Scouting events, outings, and community activities.</p>
-        <!-- Here's the start of the calendar grid -->
-     <div class="calendar-grid" role="list">
-        <!-- each card follows the same pattern (I'll comment through one, the rest are the same structure) -->
-        <article class="calendar-card" role="listitem"> <!-- the start of the card, in this case JANUARY 2026-->
-         <div class="calendar-card__header">Jan &lsquo;26</div> <!-- header is the month and year. &lsquo; is the curly quote before the year -->
-         <div class="calendar-card__body"> <!-- this contains the list of activities in the month -->
-           <ul>
-             <li>
-               <span class="event-name">Trail to First Class</span> <!-- each event has a name -->
-               <span class="event-date">Jan 8</span> <!-- and a date. You can leave them blank if you want. -->
-             </li>
-             <li>
-               <span class="event-name">Winter Lodge</span>
-               <span class="event-date">Jan 9-10</span>
-             </li>
-             <li>
-               <span class="event-name">Troop Meeting</span>
-               <span class="event-date">Jan 15</span>
-             </li>
-             <li> <!-- I've templated for four entries. To remove one, delete from the <li> to ... -->
-               <span class="event-name">Court of Honor</span>
-               <span class="event-date">Jan 22</span>
-             </li> <!-- ... the next </li>. To add one, copy and paste that block. -->
-             <li>
-               <span class="event-name">Troop Meeting</span>
-               <span class="event-date">Jan 29</span>
-             </li>
-           </ul>
-         </div>
-       </article>
+  <main class="main-content" id="main-content">
+    <h1 class="page-title">Events Calendar</h1>
+    <p class="calendar-intro">Upcoming and recent Scouting events, outings, and community activities.</p>
+      <!-- Here's the start of the calendar grid -->
+    <div class="calendar-grid" role="list">
+      <!-- each card follows the same pattern (I'll comment through one, the rest are the same structure) -->
+      <article class="calendar-card" role="listitem"> <!-- the start of the card, in this case JANUARY 2026-->
+      <div class="calendar-card__header">Jan &lsquo;26</div> <!-- header is the month and year. &lsquo; is the curly quote before the year -->
+        <div class="calendar-card__body"> <!-- this contains the list of activities in the month -->
+          <ul>
+            <li>
+              <span class="event-name"><em>Winter Lodge</em></span>
+              <span class="event-date">Jan 9-10</span>
+            </li>
+            <li>
+              <span class="event-name">Trail to First Class</span> <!-- each event has a name -->
+              <span class="event-date">Jan 8</span> <!-- and a date. You can leave them blank if you want. -->
+            </li>
+            <li>
+              <span class="event-name">Troop Meeting</span>
+              <span class="event-date">Jan 15</span>
+            </li>
+            <li> <!-- I've templated for four entries. To remove one, delete from the <li> to ... -->
+              <span class="event-name">Court of Honor</span>
+              <span class="event-date">Jan 22</span>
+            </li> <!-- ... the next </li>. To add one, copy and paste that block. -->
+            <li>
+              <span class="event-name">Troop Meeting</span>
+              <span class="event-date">Jan 29</span>
+            </li>
+          </ul>
+        </div>
+      </article>
 <!-- FEBRUARY 2026 -->
-        <article class="calendar-card" role="listitem">
-         <div class="calendar-card__header">Feb &lsquo;26</div>
-         <div class="calendar-card__body">
-           <ul>
-             <li>
-               <span class="event-name">Patrol Meetings</span>
-               <span class="event-date">Feb 5</span>
-             </li>
-             <li>
-               <span class="event-name">Trail to First Class</span>
-               <span class="event-date">Feb 12</span>
-             </li>
-             <li>
-               <span class="event-name">Troop Meeting</span>
-               <span class="event-date">Feb 19</span>
-             </li>
-             <li>
-               <span class="event-name">Rock Climbing Campout</span>
-               <span class="event-date">Feb 20-22</span>
-             </li>
-             <li>
-               <span class="event-name">Troop Meeting</span>
-               <span class="event-date">Feb 26</span>
-             </li>
-             <li>
-               <span class="event-name">Scouting for Food - Fliers</span>
-               <span class="event-date">Feb 28</span>
-             </li>
-           </ul>
-         </div>
-       </article>
+      <article class="calendar-card" role="listitem">
+      <div class="calendar-card__header">Feb &lsquo;26</div>
+      <div class="calendar-card__body">
+        <ul>
+          <li>
+            <span class="event-name"><em>Rock Climbing Campout</em></span>
+            <span class="event-date">Feb 20-22</span>
+          </li>
+          <li>
+            <span class="event-name">Patrol Meetings</span>
+            <span class="event-date">Feb 5</span>
+          </li>
+          <li>
+            <span class="event-name">Trail to First Class</span>
+            <span class="event-date">Feb 12</span>
+          </li>
+          <li>
+            <span class="event-name">Troop Meeting</span>
+            <span class="event-date">Feb 19</span>
+          </li>
+          <li>
+            <span class="event-name">Troop Meeting</span>
+            <span class="event-date">Feb 26</span>
+          </li>
+          <li>
+            <span class="event-name">Scouting for Food - Fliers</span>
+            <span class="event-date">Feb 28</span>
+          </li>
+        </ul>
+      </div>
+      </article>
 <!-- MARCH 2026 -->
         <article class="calendar-card" role="listitem">
          <div class="calendar-card__header">Mar &lsquo;26</div>
          <div class="calendar-card__body">
            <ul>
+             <li>
+               <span class="event-name"><em>Scouting Skills Campout</em></span>
+               <span class="event-date">Mar 13-15</span>
+             </li>
              <li>
                <span class="event-name">Patrol Meetings</span>
                <span class="event-date">Mar 5</span>
@@ -113,10 +121,7 @@
                <span class="event-name">Trail to First Class</span>
                <span class="event-date">Mar 12</span>
              </li>
-             <li>
-               <span class="event-name">Scouting Skills Campout</span>
-               <span class="event-date">Mar 13-15</span>
-             </li>
+             
              <li>
                <span class="event-name">Troop, Patrol, and OA Elections</span>
                <span class="event-date">Mar 19</span>
@@ -134,6 +139,10 @@
          <div class="calendar-card__body">
            <ul>
              <li>
+               <span class="event-name"><em>Horseback Campout</em></span>
+               <span class="event-date">Apr 10-11</span>
+             </li>
+             <li>
                <span class="event-name">Patrol Meetings</span>
                <span class="event-date">Apr 2</span>
              </li>
@@ -141,10 +150,7 @@
                <span class="event-name">Trail to First Class</span>
                <span class="event-date">Apr 9</span>
              </li>
-             <li>
-               <span class="event-name">Horseback Campout</span>
-               <span class="event-date">Apr 10-11</span>
-             </li>
+             
              <li>
                <span class="event-name">Troop Meeting</span>
                <span class="event-date">Apr 16</span>
@@ -166,7 +172,7 @@
          <div class="calendar-card__body">
            <ul>
              <li>
-               <span class="event-name">District Camporee</span>
+               <span class="event-name"><em>District Camporee</em></span>
                <span class="event-date">May 1-3</span>
              </li>
              <li>
@@ -198,6 +204,10 @@
          <div class="calendar-card__body">
            <ul>
              <li>
+               <span class="event-name"><em>Cave Campout</em></span>
+               <span class="event-date">Jun 12-14</span>
+             </li>
+             <li>
                <span class="event-name">Patrol Meetings</span>
                <span class="event-date">Jun 4</span>
              </li>
@@ -205,10 +215,7 @@
                <span class="event-name">Trail to First Class</span>
                <span class="event-date">Jun 11</span>
              </li>
-             <li>
-               <span class="event-name">Cave Campout</span>
-               <span class="event-date">Jun 12-14</span>
-             </li>
+             
              <li>
                <span class="event-name">Troop Meeting</span>
                <span class="event-date">Jun 18</span>
@@ -226,13 +233,14 @@
          <div class="calendar-card__body">
            <ul>
              <li>
+               <span class="event-name"><em>Summer Camp</em></span>
+               <span class="event-date">Jul 5-11</span>
+             </li>
+             <li>
                <span class="event-name">Patrol Meetings</span>
                <span class="event-date">Jul 2</span>
              </li>
-             <li>
-               <span class="event-name">Summer Camp</span>
-               <span class="event-date">Jul 5-11</span>
-             </li>
+             
              <li>
                <span class="event-name">National Youth Leadership Training</span>
                <span class="event-date">Jul 12-17</span>
@@ -258,6 +266,10 @@
          <div class="calendar-card__body">
            <ul>
              <li>
+               <span class="event-name"><em>Lake Camp</em></span>
+               <span class="event-date">&mdash;</span>
+             </li>
+             <li>
                <span class="event-name">Patrol Meetings</span>
                <span class="event-date">Aug 6</span>
              </li>
@@ -265,10 +277,7 @@
                <span class="event-name">Trail to First Class</span>
                <span class="event-date">Aug 13</span>
              </li>
-             <li>
-               <span class="event-name">Lake Camp</span>
-               <span class="event-date">Aug 14-16</span>
-             </li>
+             
              <li>
                <span class="event-name">Troop Meeting</span>
                <span class="event-date">Aug 20</span>
@@ -286,6 +295,10 @@
          <div class="calendar-card__body">
            <ul>
              <li>
+               <span class="event-name"><em>Backpacking</em></span>
+               <span class="event-date">&mdash;</span>
+             </li>
+             <li>
                <span class="event-name">Patrol Meetings</span>
                <span class="event-date">Sept 3</span>
              </li>
@@ -293,10 +306,7 @@
                <span class="event-name">Trail to First Class</span>
                <span class="event-date">Sept 10</span>
              </li>
-             <li>
-               <span class="event-name">Backpacking</span>
-               <span class="event-date">Sept 11-13</span>
-             </li>
+             
              <li>
                <span class="event-name">Troop and Patrol Elections</span>
                <span class="event-date">Sept 17</span>
@@ -346,6 +356,10 @@
          <div class="calendar-card__body">
            <ul>
              <li>
+               <span class="event-name"><em>Service Campout</em></span>
+               <span class="event-date">&mdash;</span>
+             </li>
+             <li>
                <span class="event-name">Patrol Meetings</span>
                <span class="event-date">Nov 5</span>
              </li>
@@ -357,10 +371,7 @@
                <span class="event-name">Trail to First Class</span>
                <span class="event-date">Nov 12</span>
              </li>
-             <li>
-               <span class="event-name">Service Campout</span>
-               <span class="event-date">Nov 13-15</span>
-             </li>
+
              <li>
                <span class="event-name">Troop Meeting</span>
                <span class="event-date">Nov 19</span>
@@ -373,6 +384,10 @@
          <div class="calendar-card__header">Dec &lsquo;26</div>
          <div class="calendar-card__body">
            <ul>
+            <li>
+               <span class="event-name"><em>Winter Campout</em></span>
+               <span class="event-date">&mdash;</span>
+             </li>
              <li>
                <span class="event-name">Patrol Meetings</span>
                <span class="event-date">Dec 3</span>
@@ -380,10 +395,6 @@
              <li>
                <span class="event-name">Trail to First Class</span>
                <span class="event-date">Dec 10</span>
-             </li>
-             <li>
-               <span class="event-name">Winter Campout</span>
-               <span class="event-date">Dec 11-13</span>
              </li>
              <li>
                <span class="event-name">Troop Meeting</span>

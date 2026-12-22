@@ -9,6 +9,10 @@
      var t = localStorage.getItem('theme');
      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
      document.documentElement.setAttribute('data-theme', t);
+     var c = localStorage.getItem('contrast');
+     if (c && c !== '0') document.documentElement.setAttribute('data-contrast', c);
+     var f = localStorage.getItem('fontScale');
+     if (f && f !== '1') document.documentElement.style.setProperty('--font-scale', f);
    })();
  </script>
  <link rel="stylesheet" href="../css/styles.css" />

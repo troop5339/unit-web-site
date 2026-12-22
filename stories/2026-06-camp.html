@@ -9,6 +9,10 @@
      var t = localStorage.getItem('theme');
      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
      document.documentElement.setAttribute('data-theme', t);
+     var c = localStorage.getItem('contrast');
+     if (c && c !== '0') document.documentElement.setAttribute('data-contrast', c);
+     var f = localStorage.getItem('fontScale');
+     if (f && f !== '1') document.documentElement.style.setProperty('--font-scale', f);
    })();
  </script>
  <link rel="stylesheet" href="../css/styles.css" />
@@ -45,15 +49,21 @@
          <blockquote>
            <p>After crawling in there? I can do anything!</p>
          </blockquote>
-         <cite>Eviee, Scout (11)</cite>
+         <cite>E, Scout</cite>
        </article>
 
+       <article class="recollection">
+         <blockquote>
+           <p>It was so dark in there. But it was so fun! I would give it ten out of ten. The ground was slippery but so cool. I couldn't believe there was lava 2,000 years ago where I was stepping. It was so cool!</p>
+         </blockquote>
+         <cite>K, 1st Class</cite>
+       </article>
 
        <article class="recollection">
          <blockquote>
            <p>The lower cave was great, I'm going to try the upper cave next time!</p>
          </blockquote>
-         <cite>Grace, 1st Class (12)</cite>
+         <cite>G, 1st Class</cite>
        </article>
 
      </div><!-- /.recollections -->
@@ -65,7 +75,7 @@
  <footer id="site-footer" role="contentinfo"></footer> <!-- footer placeholder -->
 
  <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
- <script>window.NAV_PAGE = 'jun-camp-2026'; window.NAV_DEPTH = 1;</script>
+ <script>window.NAV_PAGE = '2026-06-camp'; window.NAV_DEPTH = 1;</script>
  <script src="../js/nav.js"></script>
  <script src="../js/main.js"></script>
 </body>

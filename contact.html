@@ -9,6 +9,10 @@
      var t = localStorage.getItem('theme');
      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
      document.documentElement.setAttribute('data-theme', t);
+     var c = localStorage.getItem('contrast');
+     if (c && c !== '0') document.documentElement.setAttribute('data-contrast', c);
+     var f = localStorage.getItem('fontScale');
+     if (f && f !== '1') document.documentElement.style.setProperty('--font-scale', f);
    })();
  </script>
  <link rel="stylesheet" href="css/styles.css" />
@@ -34,6 +38,7 @@
    <main class="main-content" id="main-content">
      <h1 class="page-title">Contact Us</h1>
      <p class="page-subtitle">Morse code, semaphore, smoke signals, trail signs, or just email us. (Communication through non-email means may be delayed indefinitely.)</p>
+     <p>Email us at <a href="mailto:oregon.troop339@gmail.com">oregon.troop339@gmail.com</a></p>
    </main>
 
 

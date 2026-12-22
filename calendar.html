@@ -9,6 +9,10 @@
      var t = localStorage.getItem('theme');
      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
      document.documentElement.setAttribute('data-theme', t);
+     var c = localStorage.getItem('contrast');
+     if (c && c !== '0') document.documentElement.setAttribute('data-contrast', c);
+     var f = localStorage.getItem('fontScale');
+     if (f && f !== '1') document.documentElement.style.setProperty('--font-scale', f);
    })();
  </script>
  <link rel="stylesheet" href="css/styles.css" />
@@ -37,14 +41,19 @@
         <!-- Using a structure like the Stories landing page, <a> tags for the card for each year -->
      <div class="year-list" role="list">
       <!-- I'll comment through the first one -->
-       <a class="year-card" href="calendar/2025.html" role="listitem"> <!-- sets up the anchor block-->
-         <span class="year-card__year">2025</span>
-         <span class="year-card__note">12 months &mdash; winter survey through year-end reflection</span>
+       <a class="year-card" href="cal/2026.html" role="listitem"> <!-- sets up the anchor block-->
+         <span class="year-card__year">2026</span>
+         <span class="year-card__note">12 months of Scouting &mdash; Carving paths through snow, dacks becoming islands, bear visits, lake swims, and fantastic personal growth and cameraderie.</span>
          <span class="year-card__arrow" aria-hidden="true">&#8250;</span>
        </a>
-       <a class="year-card" href="calendar/2024.html" role="listitem">
+       <a class="year-card" href="#" role="listitem">
+         <span class="year-card__year">2025</span>
+         <span class="year-card__note">Highlights from the year.</span>
+         <span class="year-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+       <a class="year-card" href="#" role="listitem">
          <span class="year-card__year">2024</span>
-         <span class="year-card__note">Selected events &mdash; placeholder archive</span>
+         <span class="year-card__note">Past plans and adventures.</span>
          <span class="year-card__arrow" aria-hidden="true">&#8250;</span>
        </a>
      </div><!-- end of year-list -->

@@ -9,6 +9,10 @@
      var t = localStorage.getItem('theme');
      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
      document.documentElement.setAttribute('data-theme', t);
+     var c = localStorage.getItem('contrast');
+     if (c && c !== '0') document.documentElement.setAttribute('data-contrast', c);
+     var f = localStorage.getItem('fontScale');
+     if (f && f !== '1') document.documentElement.style.setProperty('--font-scale', f);
    })();
  </script>
  <link rel="stylesheet" href="css/styles.css" />
@@ -36,46 +40,121 @@
      <p class="page-subtitle">Recollections and reflections from our Scouts on their adventures in their own words.</p>
      <!-- Here's the start of the list of stories. We're declaring it a list so accessibility tools know what's up. -->
      <div class="stories-list" role="list"></div>
-     <!-- Here's the year header, to break up the page a bit -->
-      <h2 class="stories-year" id="2026">2026</h2> <!-- I added an id because I think I can tweak the navbar to have an in-page link to here... for later Jo -->
+
+      <!-- Hello Scouts! When you want to add a new event, do the following:
+          1. make a copy of story-template.html, rename it to the correct event. Update the contents on it.
+          2. on this page, move the <a> block for that event to the right spot in the list (reverse chronological, most recent at the top).
+          3. remove the aria-disabled="true" and style="opacity: 0.6; cursor: default;" from the <a> tag
+          4. update the event details
+          5. copy one of the existing navbar entries in nav.js, update it to the correct page id and filename-->
+
      <!-- Each story card is set up as an anchor <a>, which turns the whole thing into a link to the target page. On a typography note, we're using &ndash; – for the date ranges and &rsquo; ' for apostrophes. Trust me, it looks better. -->
-        <!-- I'll comment through one card, the rest are basically identical -->
-        <a class="story-card" href="stories/jun-camp-2026.html" role="listitem"> <!-- this is what makes the whole thing a link and defines the target page -->
-         <span class="story-card__title">Heading into the Dark at the Ape Caves</span> <!-- event title -->
-         <span class="story-card__date">June 12&ndash;14, 2026</span> <!-- event date(s) -->
-         <span class="story-card__desc">A two-night campout on the shore of Yale Lake, just south of Mount St. Helens. A trek through the Ape Caves and exploration of the interplay between ancient lava and modern forest.</span> <!-- event description -->
-         <span class="story-card__arrow" aria-hidden="true">&#8250;</span> <!-- this is the chevron, we hide it from screen readers because it isn't needed, the <a> carries the intent -->
+
+     <!-- Here's the year header, to break up the page a bit -->
+      <h2 class="stories-year" id="2027">2027</h2>
+
+        <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+         <span class="story-card__title">Winter Lodge 2027</span>
+         <span class="story-card__date">&ndash;</span>
+         <span class="story-card__desc">Overnight in a lodge surrounded by deep snow (hopefully). <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
        </a>
-       <a class="story-card" href="stories/may-camp-2026.html" role="listitem">
+
+      <h2 class="stories-year" id="2026">2026</h2> <!-- I added an id because I think I can tweak the navbar to have an in-page link to here... for later Jo -->
+
+        <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+         <span class="story-card__title">Camp-In 2026</span>
+         <span class="story-card__date">December 5&ndash;6, 2026</span>
+         <span class="story-card__desc">Ice skating lessons, followed by our annual tradition of camping inside with a late night of snacks, crafts, games, and joy. <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+
+        <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+         <span class="story-card__title">Service Project Campout</span>
+         <span class="story-card__date">November 13&ndash;15, 2026</span>
+         <span class="story-card__desc">Trail work and a fun opportunity to camp alongside other local units. <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+
+       <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+         <span class="story-card__title">Backpacking 101</span>
+         <span class="story-card__date">September 19&ndash;20, 2026</span>
+         <span class="story-card__desc">A 4-mile overnighter. Great for gear checks and pace practice. <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+
+        <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;">
+         <span class="story-card__title">Lakeside Adventure</span>
+         <span class="story-card__date">August 12&ndash;16, 2026</span>
+         <span class="story-card__desc">Hiking and canoeing around Yale Lake. <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+
+        <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;">
+         <span class="story-card__title">Summer Camp 2026</span>
+         <span class="story-card__date">July 5&ndash;11, 2026</span>
+         <span class="story-card__desc">A week of adventure and learning at Camp Baker, nestled alongside the dunes of the southern Oregon coast. <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+
+        <a class="story-card" href="stories/2026-06-camp.html" role="listitem">
+         <span class="story-card__title">Heading into the Dark at the Ape Caves</span>
+         <span class="story-card__date">June 12&ndash;14, 2026</span>
+         <span class="story-card__desc">A two-night campout on the shore of Yale Lake, just south of Mount St. Helens. A trek through the Ape Caves and exploration of the interplay between ancient lava and modern forest.</span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+
+       <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
          <span class="story-card__title">Pacific Trail Camporee</span>
          <span class="story-card__date">May 1&ndash;3, 2026</span>
-         <span class="story-card__desc">A fun-filled weekend of camping, friendly patrol and troop competition, and fellowship with a couple hundred close friends.</span>
+         <span class="story-card__desc">A fun-filled weekend of camping, friendly patrol and troop competition, and fellowship with a couple hundred close friends. <em>(Details coming soon)</em></span>
          <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
        </a>
-       <a class="story-card" href="stories/apr-camp-2026.html" role="listitem">
+
+       <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
          <span class="story-card__title">Horsing Around at Butte Creek</span>
          <span class="story-card__date">Apr 10&ndash;11, 2026</span>
-         <span class="story-card__desc">A delightful if somewhat damp equestrian excursion.</span>
+         <span class="story-card__desc">A delightful if somewhat damp equestrian excursion. <em>(Details coming soon)</em></span>
          <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
        </a>
+
+       <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+         <span class="story-card__title">Trail to First Class at the Beach</span>
+         <span class="story-card__date">Mar 13&ndash;15, 2026</span>
+         <span class="story-card__desc">Practicing fundamental Scout skills? Awesome! At the beach? Great! As an atmospheric river unloads on our campsite? Exhilarating! <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+
+       <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+         <span class="story-card__title">Champoeg and Climbing</span>
+         <span class="story-card__date">February 20&ndash;22, 2026</span>
+         <span class="story-card__desc">Camping in the historic Champoeg park and rock climbing to great heights. <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+
+       <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+         <span class="story-card__title">Winter Lodge 2026</span>
+         <span class="story-card__date">January 9&ndash;10, 2026</span>
+         <span class="story-card__desc">Overnight in a lodge surrounded by deep snow. Innertubing, boardgames, snow shelters, and other wintry shenanigans. <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
+
 
        <!-- Events that haven't happened yet, or that we haven't collected stories from -->
         <!-- If we don't have stories for an event, we can still include that event in the list. we'll point the href to #, which disables the link.
          We'll also set the aria-disabled to true, which tells accessibility tools that it is unavailable. we'll add a bit of manual style to dim that card slightly, this will be removed when we make that event "live" -->
         <!-- These also won't appear in the navbar. -->
-         <!-- Hello Scouts! When you want to add a new event, do the following:
-          1. copy one of the existing story pages, rename it to the correct event. Update the contents on it.
-          2. On this page, move the <a> block for that event to the right spot in the list (reverse chronological, most recent at the top).
-          3. remove the aria-disabled="true" and style="opacity: 0.6; cursor: default;" from the <a> tag
-          4. copy one of the existing navbar entries in nav.js, rename it to the correct event -->
-        <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.6; cursor: default;"> <!-- when we add stories to this card-->
-         <span class="story-card__title">Summer Camp 2026</span>
-         <span class="story-card__date">July 5&ndash;11, 2026</span>
-         <span class="story-card__desc">A week of adventure and learning at Camp Baker, nestled alongside the dunes of the southern Oregon coast. <em>(Coming soon)</em></span>
-         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
-       </a>
+         
+        
 
        <h2 class="stories-year" id="2025">2025</h2>
+
+       <a class="story-card" href="#" role="listitem" aria-disabled="true" style="opacity: 0.7; cursor: default;"> <!-- when we add stories to this card, clear the aria-disabled and style -->
+         <span class="story-card__title">Camp-In 2025</span>
+         <span class="story-card__date">December 12&ndash;13, 2025</span>
+         <span class="story-card__desc">Our annual tradition of camping inside with a late night of snacks, crafts, games, and joy. <em>(Details coming soon)</em></span>
+         <span class="story-card__arrow" aria-hidden="true">&#8250;</span>
+       </a>
 
 
      </div><!-- end of stories-list -->

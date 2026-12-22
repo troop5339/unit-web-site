@@ -12,6 +12,7 @@ This file gets to do five things:
 4. initNavExpand()       - This expands and shrinks the container section of the navbar.
 5. initMobileNav()       - this handles the hamburger menu and sidebar drawer, including open, close, overlay visibility and interaction, and "hit the Escape key".
 6. buildFooter()         - makes the footer
+7. initAccessibility()    - makes the accessibility menu
 
 We load the script at the bottom of the HTML pages so all the content is ready for the JS. We call the functions from a DOMContentListener to make sure it's really really loaded.
 
@@ -79,6 +80,14 @@ With that, let's write our function(s)!  */
         );
 
         observer.observe(banner); /* we set it up, now we tell it what to go look at (it's the banner) */
+
+        /* going to add a quick handler so that if the user navigates back to the home page this session, it'll skip the hero banner */
+        if (sessionStorage.getItem('t5339-home-visited')) { /* we're using sessionStorage instead of localStorage, because we only want this to happen per-visit */
+            window.scrollTo({ top: banner.offsetHeight, behavior: 'instant' }); /* this scrolls instantly so the top of the screen is the banner's height down the page, functionally skipping it */
+            header.classList.add('header-visible'); /* because we bypass the intersection, we need to manually set the header to visible */
+        } else { /* if there's no value for 't5339-home-visited', it'll act normally and then set the value to 1 */
+            sessionStorage.setItem('t5339-home-visited', '1');
+        }
     }
 
 /* part 3: building the nav bar */
@@ -291,7 +300,7 @@ With that, let's write our function(s)!  */
                 }
 
                 case 'external': {
-                    return '<a href="' + item.path + '">' + item.label + '</a>\n'; /* here's the external link string */
+                    return '<a href="' + item.path + '" target="_blank" rel="noopener noreferrer">' + item.label + '</a>\n'; /* here's the external link string, target and rel make them open in new windows */
                 }
 
                 default: /* but what about "none of the above"? default is the catch-all in case something gets entered weird in nav.js. for this entry, it returns nothing. */
@@ -312,6 +321,10 @@ With that, let's write our function(s)!  */
             + ' </nav>\n'
             + ' <div class="footer-bottom">\n'
             + '   <span class="footer-copy">' + window.FOOTER_DATA.copyright + '</span>\n'
+            + '    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">\n'
+            + '      <button class="btn-settings" id="btn-settings" aria-label="Open display settings">'
+            +          '\u2699\uFE0F Settings'
+            +        '</button>\n'
             + '   <button class="btn-theme" id="btn-theme" aria-label="Switch colour theme">&#127769; Dark Mode</button>\n'
             + ' </div>\n'
             + '</div>\n'; /* this sets the innerHTML of the first entry in the "footer" array (which should be the only footer on the page!) to the HTML for the footer. */
@@ -341,15 +354,120 @@ With that, let's write our function(s)!  */
         });
     }
 
+/* PART 7: Accessibility Settings! */
+/* sticks a dialog at the end of the body with some ranges and saves them to localStorage
+Font can scale 1x - 3x in .25 steps (we just multiply this against the root font size in the css)
+Contrast has four breakpoints, defined in css. We're taking the original design as base and then increasing the background/text contrast for both light and dark themes a bit per step
+(this is why I used variables for the colours!!!)
+*/
+
+function initAccessibility() {
+   var CONTRAST_LABELS = ['Default', 'Medium', 'High']; /* define our contrast settings as an array, so all we need to do is use the slider value to pull the correct label */
+
+   var savedScale    = parseFloat(localStorage.getItem('fontScale') || '1'); /* get our saved font scale, or if there isn't onw, default to '1' */
+   var savedContrast = parseInt(localStorage.getItem('contrast')   || '0', 10); /* get our saved contrast, or if there isn't one, default to '0' (the '10' means base10) */
+
+   applyFontScale(savedScale); /* this sets the scale for the page */
+   applyContrast(savedContrast); /* this sets the contrast */
+
+   function applyFontScale(val) {
+     document.documentElement.style.setProperty('--font-scale', String(val));
+   }
+
+   function applyContrast(val) {
+     if (val === 0) {
+       document.documentElement.removeAttribute('data-contrast'); /* if the users sets it to 0, remove the override */
+     } else {
+       document.documentElement.setAttribute('data-contrast', String(val));
+     }
+   }
+
+/* here's where we create the dialog element. This is the same pattern we've used in a few other places: create the element, then build its metadata and contents */
+/* Education! A lot of long tech terms are shortened to their first and last letters and then the number of letters in between. So "localization" becomes "l10n" and "accessibility" becomes "a11y". */
+   var dialog = document.createElement('dialog');
+   dialog.id = 'a11y-dialog'; /* define the element id */
+   dialog.className = 'a11y-dialog'; /* define the element class (so CSS knows what's up) */
+   dialog.setAttribute('aria-labelledby', 'a11y-dialog-title'); /* tell aria to read the title to get the label for screen readers */
+   dialog.innerHTML = /* define the html build of the element */
+     '<div class="a11y-dialog__header">'
+     + '<h2 class="a11y-dialog__title" id="a11y-dialog-title">Display Settings</h2>'
+     + '<button class="a11y-dialog__close" id="a11y-dialog-close" aria-label="Close display settings">&#x2715;</button>' /* &#x2715; is the ✕ multiplication symbol, we change its label in aria-label */
+     + '</div>'
+     + '<div class="a11y-dialog__body">'
+     + '<div class="a11y-control">'
+     +   '<span class="a11y-control__label">'
+     +     'Text Size'
+     +     '<span class="a11y-control__value" id="font-scale-value">&times;' + savedScale.toFixed(2).replace(/\.?0+$/, '') + '</span>' /* &times; is also the muliplication symbol, but we don't need to relabel it in aria because here we're ACTUALLY using it to indicate a multiplier! */
+     +   '</span>'
+     +   '<input type="range" id="font-scale-slider" min="1" max="3" step="0.25" value="' + savedScale + '" aria-label="Text size multiplier">' /* this is the slider, we set the current value to the saved scale value we set earlier */
+     +   '<span class="a11y-control__hint">Scales all text from &times;1 (default) to &times;3</span>' /* this is an explanation of what this does, so a users on either visual or screen reader has context */
+     + '</div>'
+     + '<div class="a11y-control">'
+     +   '<span class="a11y-control__label">'
+     +     'Contrast'
+     +     '<span class="a11y-control__value" id="contrast-value">' + CONTRAST_LABELS[savedContrast] + '</span>' /* this displays the text value corresponding to the current contrast value, using that array we set */
+     +   '</span>'
+     +   '<input type="range" id="contrast-slider" min="0" max="2" step="1" value="' + savedContrast + '" aria-label="Contrast level">' /* the contrast slider. it goes from 0-3, so we can use the value to directly reference that array instead of doing math */
+     +   '<span class="a11y-control__hint">Increases the visual difference between text and background colours</span>'
+     + '</div>'
+     + '</div>';
+
+   document.body.appendChild(dialog); /* now that we've defined the html element, add it to the page! */
+
+/* now that we've added it to the page, the parts of it are "real", so we can reference them */
+   var openBtn      = document.getElementById('btn-settings');
+   var closeBtn     = document.getElementById('a11y-dialog-close');
+   var fontSlider   = document.getElementById('font-scale-slider');
+   var fontLabel    = document.getElementById('font-scale-value');
+   var contSlider   = document.getElementById('contrast-slider');
+   var contLabel    = document.getElementById('contrast-value');
+
+/* now that we can reference the parts, we can build handlers for them */
+   if (openBtn) {
+     openBtn.addEventListener('click', function () { dialog.showModal(); }); /* when they click on the button, open the dialog */
+   }
+
+   if (closeBtn) {
+     closeBtn.addEventListener('click', function () { dialog.close(); }); /* when they click the ✕, close the dialog */
+   }
+
+   dialog.addEventListener('click', function (e) {
+     if (e.target === dialog) { dialog.close(); }
+   });
+
+
+   if (fontSlider) { /* sanity check: if there's a font slider (there should be!) */
+     fontSlider.addEventListener('input', function () {
+       var val = parseFloat(fontSlider.value);
+       applyFontScale(val);
+       localStorage.setItem('fontScale', String(val));
+       fontLabel.textContent = '\u00d7' + val.toFixed(2).replace(/\.?0+$/, ''); /* this is a pretty common pattern to watch for an update to the slider and then update the label value to the new value */
+     });
+   }
+
+
+   if (contSlider) { /* sanity check: if there's a contrast slider (there should be!) */
+     contSlider.addEventListener('input', function () {
+       var val = parseInt(contSlider.value, 10);
+       applyContrast(val);
+       localStorage.setItem('contrast', String(val));
+       contLabel.textContent = CONTRAST_LABELS[val]; /* see the pattern above, this time for contrast label */
+     });
+   }
+ }
+
+
 /* I mentioned a "DOMContentLoaded" earlier. This is a test to determine if the page content has loaded. Here it is! */
 document.addEventListener('DOMContentLoaded', function () {
     /* when the page is ready, it runs all those functions above so they're active as the user interacts with the page */
-    buildNav();
-    buildFooter();
-    initTheme();
-    initBannerCollapse();
-    initNavExpand();
-    initMobileNav();
+    /* Order matters! */
+    buildFooter(); /* creates the footer content as well as btn-theme and btn-settings */
+    buildNav(); /* creates the nav buttons */
+    initTheme(); /* because btn-theme now exists, we attach the listener */
+    initAccessibility(); /* because btn-settings now exists, we append the accessibility dialog */
+    initBannerCollapse(); /* sets up the collapsing hero banner */
+    initNavExpand(); /* now that nav buttons exist, we add the listeners */
+    initMobileNav(); /* finally, we set up the mobile nav handling */
     
 
 });

@@ -31,7 +31,8 @@ I think I can get fancy with some gradients and animations to give the site some
 /* Need to define some variables for things that'll be influenced by the JS and CSS interactions, this'll let me keep all the defaults in one place */
 :root {
 
-    /* variables for the header and the sidebar */
+    /* variables for the header, sidebar, and font scaling */
+ --font-scale: 1; /* controls the multiplier for text size */
  --header-h: 50px; /* header is sticky, so this informs sidebar and body padding. 50 seems good, can shift if for readability */
  --sidebar-w: 240px; /* desktop width, overridden in tablet and mobile. 240 is a gut-based number, tweak if needed. tablet is -40, mobile is +40 */
 
@@ -145,6 +146,8 @@ An @media query will pull the browser's preference to start, but I also want an 
 /* set scrolling to smooth so we can do cool scrollIntoView() calls on the hero banner as well as smooth anchor link navigation (no harsh jumps down the page) */
 html {
  scroll-behavior: smooth;
+ font-size: calc(var(--font-scale, 1) * 100%); /* this applies the font size multiplier to everything in the "html", i.e.: everything in the page */
+ transition: color 0.2s ease, font-size 0.2s ease; /* can I do this? */
 }
 
 /* set body to flex columns, allows footer to stick to the bottom. */
@@ -318,6 +321,7 @@ body:not(.page-home) .site-header {
  padding: 4rem 2rem 6rem;
  position: relative;  /* because we're using ::before and ::after pseudo-elements, this creates a stacking context for them */
  overflow: hidden;    /* Clips the pseudo-element textures at the banner boundary, otherwise they'd flood the page (which might be interesting, but not what we want) */
+ z-index: 150; /* above the sidebar, below the hero */
 }
 
 /* the ::before element is a grid of faint dots to give that gradient above a bit of texture. We want it to fill the parent (banner) so we're using position: absolute and inset: 0. */
@@ -346,7 +350,7 @@ The rest of the background: url(...) is the bits that turn this into an inline S
  right: 0;
  height: 80px;
  background:
-   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath fill='%230e1d08' fill-opacity='0.6' d='M0,80 L5,0 L20,80 L25,50 L40,30 L60,50 L80,20 L100,45 L120,10 L140,40 L160,25 L180,50 L200,35 L220,55 L260,20 L280,50 L300,30 L320,55 L360,15 L380,45 L400,25 L420,50 L440,35 L460,60 L500,20 L520,50 L540,30 L560,55 L600,10 L620,45 L640,25 L660,55 L700,30 L720,50 L740,20 L760,45 L780,30 L800,55 L840,20 L860,50 L880,30 L900,55 L940,15 L960,45 L980,25 L1000,55 L1040,30 L1060,50 L1080,20 L1100,45 L1120,30 L1140,55 L1180,20 L1200,50 L1220,30 L1240,55 L1280,15 L1300,45 L1320,25 L1340,55 L1380,30 L1400,50 L1440,35 L1440,80 Z'/%3E%3C/svg%3E")
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath fill='%230e1d08' fill-opacity='0.6' d='M0,80 L20,80 L25,50 L40,30 L60,50 L80,20 L100,45 L120,10 L140,40 L160,25 L180,50 L200,35 L220,55 L260,20 L280,50 L300,30 L320,55 L360,15 L380,45 L400,25 L420,50 L440,35 L460,60 L500,20 L520,50 L540,30 L560,55 L600,10 L620,45 L640,25 L660,55 L700,30 L720,50 L740,20 L760,45 L780,30 L800,55 L840,20 L860,50 L880,30 L900,55 L940,15 L960,45 L980,25 L1000,55 L1040,30 L1060,50 L1080,20 L1100,45 L1120,30 L1140,55 L1180,20 L1200,50 L1220,30 L1240,55 L1280,15 L1300,45 L1320,25 L1340,55 L1380,30 L1400,50 L1440,35 L1440,80 Z'/%3E%3C/svg%3E")
    no-repeat bottom center / cover;
 }
 
@@ -415,8 +419,8 @@ We can give them a visual prompt! We'll add an HTML span with something like "Sc
 /* The navbar is fixed width (we set that waaaaay up at the top), the main body content is "everything else", and the footer is pushed to the bottom. */
 .site-wrapper {
  display: grid;
- grid-template-columns: var(--sidebar-w) 1fr; /* this declares two columns: one is "sidebar width", the next is "1fr". If there were a third parameter, we'd have three columns. */
- /* Education! 1fr = "one fraction of remaining space" — the main column takes all space left after the fixed-width sidebar. if we said "1fr 1fr" we would get two columns, evenly splitting the space. Some layouts may want to be more precise, but we're aiming simple. */
+ grid-template-columns: 1fr; /* the main body is one column */
+ /* Education! 1fr = "one fraction of remaining space" — the column takes all space. if we said "1fr 1fr" we would get two columns, evenly splitting the space. Some layouts may want to be more precise, but we're aiming simple. */
  align-items: stretch;
  flex: 1;  /* Stretch to fill body flex container height, this pushes the footer down */
 }
@@ -432,14 +436,16 @@ We can give them a visual prompt! We'll add an HTML span with something like "Sc
 
  .sidebar {
  background: var(--color-nav-bg); /* set. that. colour! */
- position: sticky; /* this sticks it within the site wrapper, so it'll follow on scroll but won't slide out of bounds */
+ position: fixed; /* this fixes it in a specific spot on the page so it won't slide out of bounds */
  top: var(--header-h); /* this makes sure it is below the header */
+ left: 0; /* it's on the left */
+ width: var(--sidebar-w); /* makes it as wide as the variable */
  max-height: calc(100dvh - var(--header-h)); /* this tells it to fill the whole height of the screen, except for the header */
  overflow-y: auto; /* if we somehow add enough stuff (or have a really long story section) this'll let it scroll up and down */
  overflow-x: hidden; /* this will prevent it from sticking out into the rest of the page */
  scrollbar-width: thin;
  scrollbar-color: var(--color-nav-active) transparent;
- flex-shrink: 0;  /* This turns off the shrinking inherent to flex, this way the navbar doesn't squish further than the width we set. */
+ z-index: 100;
 }
 .sidebar__inner {
  padding: 1rem 0 2rem; /* we'll make the insides just a bit smaller */
@@ -553,6 +559,7 @@ Finally, we'll write some JavaScript to check the "expanded" state of the parent
 
 .nav-children.is-open {
  max-height: 400px;  /* Hopefully large enough to never clip the child list (JO! Stop saying that!) */
+ overflow-y: auto; /* adds a vertical scroll for the long nav lists */
 }
 
 /* finally, we'll wrap up some basic style for the nav items. Phew! */
@@ -598,7 +605,13 @@ This is how that works. */
 
 .main-content {
  padding: 2rem 2.5rem 3rem;
+ margin-left: var(--sidebar-w); /* the left margin is the same width as the fixed sidebar */
  min-width: 0;  /* If we don't set this, then the grid items won't shrink past their contents. Seems like a great thing until you have a long word or wide image and it totally blows apart your page. Setting this allows the grid elements to shrink further than their contents. We'll handle that gracefully with some aspect-ratio and object-fit stuff later. */
+}
+
+.header-placeholder {
+  position: fixed;
+  height: var(--header-h);
 }
 
 /* Section heading used at the top of each page (under the header) */
@@ -1453,11 +1466,13 @@ Sounds like a lot, but it's really just a handful of values overriding a few thi
  /* smush main page content closer */
  .main-content {
    padding: 1.25rem 1.25rem 2.5rem;
+   margin-left: 0; /* resets the margin so the now-drawer sidebar doesn't leave a gap */
  }
 
 /* banner is closer to top of screen */
  .banner {
    padding: 3rem 1.5rem 5rem;
+   z-index: 150; /* above the sidebar, below the header */
  }
 
  /* Stack image above text in content blocks */
@@ -1668,6 +1683,169 @@ Sounds like a lot, but it's really just a handful of values overriding a few thi
   }
 }
 
+/* PART 20: Acessibility contrast parts */
+
+/* We're just going to define updates for the contrast-relevant variables (backgrounds and text, mostly)
+this is a set of parameters based on the "data-theme" (either light or dark) and the "data-contrast" (1, or 2, 0 is the base values)
+So we'll have 4 different blocks: light-1, light-2, dark-1, dark-2 
+In general, as the setting increases, the darks get darker and the lights get lighter */
+
+[data-theme="light"][data-contrast="1"] {
+ --color-bg:         #ede6d4;
+ --color-bg-alt:     #e2d9c4;
+ --color-surface:    #f5f0e4;
+ --color-card-bg:    #f5f0e4;
+ --color-text:       #1c1409;
+ --color-text-muted: #4e4030;
+ --color-border:     #b0a070;
+}
+
+[data-theme="light"][data-contrast="2"] {
+ --color-bg:         #ffffff;
+ --color-bg-alt:     #f0ece0;
+ --color-surface:    #ffffff;
+ --color-card-bg:    #ffffff;
+ --color-text:       #000000;
+ --color-text-muted: #2a2010;
+ --color-border:     #606048;
+}
+
+[data-theme="dark"][data-contrast="1"] {
+ --color-bg:         #090d06;
+ --color-bg-alt:     #050804;
+ --color-surface:    #10160c;
+ --color-card-bg:    #10160c;
+ --color-text:       #f4f1e2;
+ --color-text-muted: #b6c89c;
+ --color-border:     #547040;
+}
+
+[data-theme="dark"][data-contrast="2"] {
+ --color-bg:         #000000;
+ --color-bg-alt:     #060a04;
+ --color-surface:    #080c06;
+ --color-card-bg:    #080c06;
+ --color-text:       #ffffff;
+ --color-text-muted: #c8dca8;
+ --color-border:     #688850;
+}
+
+
+/* PART 21: Accessibility dialog */
+/* This applies to the <dialog id="a11y-dialog"> appended to <body> by initAccessibility() in main.js.
+ We use the native <dialog> element for built-in focus trapping and Escape-key handling. Yay semantic accessibility!
+ We also make it float above the rest of the site at z-index: 300 */
+
+.a11y-dialog {
+ position: fixed;
+ inset: 0;
+ width: min(420px, calc(100vw - 2rem));
+ margin: auto;
+ padding: 0;
+ border: 1px solid var(--color-border);
+ border-radius: 10px;
+ background: var(--color-surface);
+ color: var(--color-text);
+ box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45);
+ z-index: 300;
+}
+
+.a11y-dialog::backdrop {
+ background: rgba(0, 0, 0, 0.55);
+}
+
+.a11y-dialog__header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding: 1.1rem 1.5rem 0.9rem;
+ border-bottom: 1px solid var(--color-border);
+}
+
+.a11y-dialog__title {
+ font-size: 1rem;
+ font-weight: bold;
+ color: var(--color-text);
+ margin: 0;
+}
+
+.a11y-dialog__close {
+ background: none;
+ border: none;
+ color: var(--color-text-muted);
+ font-size: 1.2rem;
+ cursor: pointer;
+ line-height: 1;
+ padding: 0.2rem 0.4rem;
+ border-radius: 4px;
+ transition: color 0.15s, background 0.15s;
+}
+
+.a11y-dialog__close:hover {
+ color: var(--color-text);
+ background: var(--color-bg-alt);
+}
+
+.a11y-dialog__body {
+ padding: 1.5rem;
+ display: flex;
+ flex-direction: column;
+ gap: 1.75rem;
+}
+
+.a11y-control {
+ display: flex;
+ flex-direction: column;
+ gap: 0.6rem;
+}
+
+.a11y-control__label {
+ display: flex;
+ justify-content: space-between;
+ align-items: baseline;
+ font-size: 0.9rem;
+ font-weight: bold;
+ color: var(--color-text);
+}
+
+.a11y-control__value {
+ font-size: 0.82rem;
+ font-weight: normal;
+ color: var(--color-amber);
+}
+
+.a11y-control input[type="range"] {
+ width: 100%;
+ accent-color: var(--color-accent);
+ cursor: pointer;
+ height: 6px;
+ border-radius: 3px;
+}
+
+.a11y-control__hint {
+ font-size: 0.78rem;
+ color: var(--color-text-muted);
+ font-style: italic;
+}
+
+.btn-settings {
+ display: flex;
+ align-items: center;
+ gap: 0.4rem;
+ background: rgba(255, 255, 255, 0.08);
+ border: 1px solid rgba(255, 255, 255, 0.18);
+ color: var(--color-footer-text);
+ padding: 0.4rem 1rem;
+ border-radius: 20px;
+ font-size: 0.83rem;
+ cursor: pointer;
+ transition: background 0.2s;
+ font-family: inherit;
+}
+
+.btn-settings:hover {
+ background: rgba(255, 255, 255, 0.16);
+}
 
 
 

@@ -9,6 +9,10 @@
      var t = localStorage.getItem('theme');
      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
      document.documentElement.setAttribute('data-theme', t);
+     var c = localStorage.getItem('contrast');
+     if (c && c !== '0') document.documentElement.setAttribute('data-contrast', c);
+     var f = localStorage.getItem('fontScale');
+     if (f && f !== '1') document.documentElement.style.setProperty('--font-scale', f);
    })();
  </script>
  <link rel="stylesheet" href="css/styles.css" />
@@ -57,7 +61,6 @@
        </ul>
        <p>Finances should never be a barrier to Scouting. Various forms of financial and material assistance are available. Please reach out via the Contact Form to have a confidential discussion about your needs.</p>
       <h2>Scout Safety</h2>
-       <p>UPDATE WITH : Safeguarding Youth, GSS, IOLS, Wilderness First Aid, SAFE, etc.</p>
        <p>All Scouts participating in activities are expected to follow these safety guidelines at all times:</p>
        <ul>
          <li>Carry the Essential Ten +1</li>
@@ -65,8 +68,8 @@
                 <li>Water&mdash;filled water bottle and a spare if possible</li>
                 <li>Food&mdash;stable, nutritious trail snacks</li>
                 <li>First Aid Kit&mdash;at least enough for minor injuries</li>
-                <li>Weather Protection&mdash;sunscreen is a must, poncho is helpful</li>
-                <li>Whistle&mdash;signal when lost or separated</li>
+                <li>Sun Protection&mdash;SPF 30+ sunscreen is a must, hat, sunglasses, lip balm</li>
+                <li>Rain Protection&mdash;poncho at minimum, rain jacket and pants are great</li>
                 <li>Flashlight&mdash;it gets dark sometimes</li>
                 <li>Map &amp; Compass&mdash;navigational aids for whereever the adventure takes us</li>
                 <li>Pocket Knife&mdash;a Scout's handiest tool</li>
@@ -77,25 +80,16 @@
          <li>Stick with your buddy when not with the rest of the group</li>
          <li>Communicate your plans in advance with fellow Scouts and adult leaders</li>
          <li>Wear appropriate footwear and dress in layers for changing weather</li>
-         <li>There's probably more</li>
+         <li>All adults associated with the troop have current Safeguarding Youth training</li>
+         <li>Activities and outings are conducted within Guide to Safe Scouting (GSS) and SAFE constraints</li>
        </ul>
       <h2>Scout Uniform</h2>
-       <p>We strongly encourage Scouts to wear the Scouting America Field Service uniform&mdash;tan shirt and green pants, along with hat, belt, neckerchief and slide&mdash; to all Scouting activities. We have a uniform bank with used Scout shirts and pants if assistance is needed.</p>
+       <p>We strongly encourage Scouts wear the Scouting America Field Service uniform&mdash;tan shirt and green pants, along with hat, belt, neckerchief and slide&mdash;to all Scouting activities. We have a uniform bank with used Scout shirts and pants if assistance is needed.</p>
        <p>Our Scouts are not required to wear the official Scouting America pants. Any durable, well-fitting, hiking-style pants that are olive green are acceptable.</p>
        <p>We also have an activity t-shirt that is generally worn on campouts and during activities where the full Field Service uniform would be a hindrance or at risk of loss or damage.</p>
        <figure class="content-image">
-            <!-- Image placeholder. Replace this div with an <img> tag when updating. -->
-         <div class="content-image__box" role="img" aria-label="Image placeholder">
-           <svg class="content-image__icon" viewBox="0 0 64 64" fill="none"
-                xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-             <rect x="2" y="10" width="60" height="44" rx="4" ry="4"
-                   stroke="currentColor" stroke-width="3"/>
-             <circle cx="18" cy="24" r="6" stroke="currentColor" stroke-width="3"/>
-             <polyline points="2,54 22,34 36,46 46,36 62,54"
-                       stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-           </svg>
-         </div>
-         <figcaption>Image placeholder &mdash; describe the image here!</figcaption>
+         <img src="images/Scouts_Lashings43.png" alt="Scouts lashing a structure">
+         <figcaption>Scouts lash together a complex structure</figcaption>
        </figure>
       <h2>Scout Gear</h2>
        <p>Camping and outdoor events are a big part of our program, and the troop has most of the gear needed for campouts. However, each Scout needs to have some personal gear.</p>
@@ -114,23 +108,11 @@
        <p>While the troop does have some spare personal gear that can be loaned to scouts, we strongly recommend that each scout own and take responsibility for the following items:</p>
       <h2>Training &amp; Qualifications</h2>
        <p>There are many training opportunities throughout the year covering a range of skills relevant to Scouting for both youth and adults. Position-specific training is available online. Completion of these foundational courses is required for leaders. Only fully-trained, registered adult leaders may attend overnight adventures.</p>
+       <p>Safeguarding Youth is required of all adults. Intermediate Outdoor Leadership Skills (IOLS) is required of all direct-contact leaders.</p>
       <h2>Community Engagement &amp; Volunteer Projects</h2>
-       <p>Our ongoing engagement opportunities include collecting food donations with Scouting For Food, flag planting at the Willamette National Cemetary for Memorial Day, and [We do something else, i'm sure!]. Volunteers are always needed to coordinate these efforts.</p>
-       <p>Something something talk about Eagle Projects</p>
-       <figure class="content-image">
-            <!-- Image placeholder. Replace this div with an <img> tag when updating. -->
-         <div class="content-image__box" role="img" aria-label="Image placeholder">
-           <svg class="content-image__icon" viewBox="0 0 64 64" fill="none"
-                xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-             <rect x="2" y="10" width="60" height="44" rx="4" ry="4"
-                   stroke="currentColor" stroke-width="3"/>
-             <circle cx="18" cy="24" r="6" stroke="currentColor" stroke-width="3"/>
-             <polyline points="2,54 22,34 36,46 46,36 62,54"
-                       stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-           </svg>
-         </div>
-         <figcaption>Image placeholder &mdash; describe the image here!</figcaption>
-       </figure>
+       <p>Our ongoing engagement opportunities include collecting food donations with Scouting For Food, flag planting at the Willamette National Cemetary for Memorial Day, and projects for a number of local organizations. Volunteers are always needed to coordinate these efforts.</p>
+       <p>Our Eagle Scouts complete incredible service projects in partnership with community beneficiaries.</p>
+
       <h2>Contact &amp; Inquiries</h2>
        <p>For general inquiries, please reach out through our contact page or speak to any leader at our meetings. New Scouts are warmly welcomed!</p>
 

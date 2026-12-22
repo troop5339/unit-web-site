@@ -90,12 +90,6 @@ window.NAV_DATA = [
        id:    'calendar-2026',
        label: '2026',
        path:  'cal/2026.html'
-     },
-     {
-       type:  'link',
-       id:    'calendar-2025',
-       label: '2025',
-       path:  '#'
      }
    ]
  },
@@ -116,16 +110,9 @@ window.NAV_DATA = [
      { type: 'year-label', label: '2026' }, /* Year marker for 2026 */
      {
        type:  'link',
-       id:    'jun-camp-2026',
+       id:    '2026-06-camp',
        label: 'Ape Caves - Jun &rsquo;26',
-       path:  'stories/jun-camp-2026.html'
-     },
-     { type: 'year-label', label: '2025' }, /* Year marker for 2025 */
-     {
-       type:  'link',
-       id:    'something-2025',
-       label: 'Something - Dec &rsquo;25',
-       path:  '#'
+       path:  'stories/2026-06-camp.html'
      }
    ]
  },
@@ -143,19 +130,12 @@ window.NAV_DATA = [
        label: 'All Projects',
        path:  'projects.html' /* main projects page */
      },
-     { type: 'year-label', label: '2026' }, /* Year marker for 2026 */
-     {
-       type:  'link',
-       id:    'something-2025',
-       label: 'Something Cool',
-       path:  '#'
-     },
      { type: 'year-label', label: '2025' }, /* Year marker for 2025 */
      {
        type:  'link',
-       id:    'elem-landscape-2025',
+       id:    '2025-dec-elem-landscape',
        label: 'School Landscape',
-       path:  'projects/elem-landscape-2025.html'
+       path:  'projects/2025-dec-elem-landscape.html'
      }
    ]
 },
@@ -176,9 +156,10 @@ window.FOOTER_DATA = {
  links: [
    { type: 'internal', label: 'Contact', path: 'contact.html' },
    { type: 'external', label: 'Join', path: 'https://beascout.scouting.org/list/?zip=97123&program%5B0%5D=scoutsBSA&scoutsBSAFilter=GirlsOnly&miles=20&unitID=358452' },
-   { type: 'external', label: 'Boys&rsquo; Troop 339', path: '#' },
+   { type: 'external', label: 'Boys&rsquo; Troop 339', path: 'https://www.bsatroop339.toddalanharvey.com/Prod/index.html' },
    { type: 'external', label: 'Cascade Pacific Council', path: 'https://cpcscouting.org/' },
    { type: 'external', label: 'Scouting America', path: 'https://www.scouting.org/' },
+   { type: 'external', label: 'Family Talent Survey', path: 'https://forms.gle/HQPh6q5gcJkjdGDY7' },
    { type: 'internal', label: 'Quick Links', path: 'links.html' }
  ],
  copyright: '&copy; 2026 Jo Richards on behalf of Troop 5339.'
